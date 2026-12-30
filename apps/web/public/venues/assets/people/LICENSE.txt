@@ -1,0 +1,21 @@
+player.glb - a generic adult human body used by the 3D venue pages. It does not depict any real person.
+
+Licence: CC0 1.0 Universal (public domain dedication)
+         https://creativecommons.org/publicdomain/zero/1.0/
+
+Source: MakeHuman, https://github.com/makehumancommunity/makehuman (branch master, fetched 2026-12-30)
+  makehuman/data/3dobjs/base.obj
+  makehuman/data/rigs/default.mhskel, default_weights.mhw
+  makehuman/data/targets/macrodetails/{universal-male-young-averagemuscle-averageweight, universal-male-young-maxmuscle-averageweight,
+    asian-male-young, caucasian-male-young, african-male-young}.target
+  The repository's LICENSE.md, section C, releases these assets (base mesh, targets) under CC0;
+  the full text is in LICENSE.ASSETS.md there. Only asset data was used, none of the AGPL source code.
+
+Changes made: morph targets blended; re-posed to stand with the arms down; weights merged onto a
+17-bone skeleton (hips, spine, chest, neck, head, and upper arm/forearm/hand and thigh/shin/foot
+on each side); fingers half curled; torso smoothed and the clothed areas pushed outwards to read as
+loose kit; feet removed (shoes are modelled in the page); a low-detail copy added (mesh "lod1").
+
+Contents: meshes "lod0" and "lod1", one skin. Faces +z, left is +x, metres, height about 1.77.
+Extra vertex attribute _REGION = (x: -1 on trunk and legs, else 0 shoulder, 1 elbow, 2 wrist, >2 hand;
+                                  y: 1 on the eyeballs).

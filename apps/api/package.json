@@ -1,0 +1,22 @@
+{
+  "name": "@vistara/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --disable-warning=ExperimentalWarning src/index.ts",
+    "start": "node --disable-warning=ExperimentalWarning src/index.ts",
+    "test": "node --disable-warning=ExperimentalWarning test/smoke.ts"
+  },
+  "dependencies": {
+    "@vistara/shared": "*",
+    "express": "^5.1.0",
+    "jose": "^6.3.1",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.15",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.11.0"
+  }
+}

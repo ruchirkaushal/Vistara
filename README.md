@@ -1,52 +1,62 @@
-# VISTARA - Stadium Ticket Booking
+# VISTARA
 
-VISTARA is a front-end demonstration of a football ticket booking website. It lets supporters browse fixtures, review stadium stands, choose seats, and follow a sample checkout and ticket confirmation flow.
+Seat booking for football, cricket and F4 racing: walk the venue in 3D, see the view from a seat, then book it.
 
-The project is built with HTML, CSS, and vanilla JavaScript. It uses sample fixture and booking data, and browser local storage to carry selections between pages. It has no server-side application or real payment processing.
+## Run it
+
+Needs Node 22.18 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Website: http://localhost:5173 · API: http://localhost:3000/api
+
+Single server (what you deploy): `npm run build && npm start`, then open http://localhost:3000
+
+## Layout
+
+| Folder | What is in it |
+| --- | --- |
+| `apps/web` | React + TypeScript website; 3D venues in `public/venues` |
+| `apps/api` | Express + TypeScript server, SQLite or PostgreSQL |
+| `apps/api/data/venues` | every block, row, seat and price, generated from the 3D venues |
+| `packages/shared` | types and coupon rules used by both |
+| `tools` | seat extraction and browser test |
 
 ## Features
 
-- Homepage with a full-width stadium photo, featured competitions and upcoming fixtures
-- Fixture listings, competition filters, and match details
-- Stadium seating plan, stand overview, and seat-view preview
-- Seat selection with booking totals
-- Sample checkout, ticket confirmation, and order lookup pages
-- Responsive layouts for common screen sizes
+- Events by sport and city, search, seat list and 3D seat picking
+- 10-minute seat holds; a seat cannot be sold twice
+- Live seat updates, coupons, QR tickets, find my order
+- Login by 6-digit code (email or phone), Google, Apple, or password
+- Organiser dashboard: takings, refunds, event cancellation, gate check-in
 
-## Run locally
-
-No package installation or build step is required. From the project root, start a local static server:
+## Tests
 
 ```bash
-python3 -m http.server 8000
+npm test                                   # API on SQLite
+DATABASE_URL=pglite://memory npm test      # API on PostgreSQL
+npm run build && npm start                 # then, in another terminal:
+node tools/e2e.mjs                         # books a seat of each sport in Chrome
 ```
 
-Open [http://localhost:8000/html/index.html](http://localhost:8000/html/index.html) in a browser.
+After editing seats in a 3D venue, run `npm run seats` and delete the database so it is seeded again.
 
-The site can also be opened by launching `html/index.html` directly, though some browser features may work more reliably through a local server.
+## Login
 
-## Project structure
+Email codes work out of the box; without `RESEND_API_KEY` the code is shown on screen, only to a browser on the same computer and never in production.
 
-```text
-.
-├── css/       # Page and shared styles
-├── html/      # Website pages
-├── images/    # Stadium, fixture, and ticket images
-└── js/        # Page behavior and sample data
-```
+Google, Apple and real SMS use Firebase. Add the four `VITE_FIREBASE_*` values to `.env`, enable Google, Apple and Phone under Authentication > Sign-in method, then restart. Apple also needs a paid Apple Developer account.
 
-## Pages
+## Organiser access
 
-The site's pages are in `html/`:
+Set `ADMIN_EMAILS` in `.env`, register with that email, and open the verification link.
 
-- `index.html` - Homepage
-- `competitions.html` - Competition selection
-- `fixtures.html` - Fixture listings
-- `event.html` - Match information and stadium stands
-- `explore.html` - Stadium and seat-view preview
-- `seats.html` - Seat selection
-- `checkout.html` - Demonstration checkout
-- `confirmation.html` - Sample ticket confirmation
-- `track.html` - Order lookup
+## Not done yet
 
-All fixtures are played at Mumbai Football Arena, Mumbai. Fixture and price details are sample content. The checkout does not submit personal or payment information.
+- Payments are a demo; no money is taken. Razorpay needs API keys and a change in `apps/api/src/lib/payments.ts`.
+- Concerts and a waiting list are not built.
+- Live updates and rate limits are kept in memory, so run a single server instance. Serverless hosting such as Vercel does not suit this.
+- Teams, leagues and prices are sample data.

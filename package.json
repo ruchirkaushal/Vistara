@@ -1,0 +1,16 @@
+{
+  "name": "vistara",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w @vistara/api\" \"npm run dev -w @vistara/web\"",
+    "build": "npm run typecheck && npm run build -w @vistara/web",
+    "start": "npm run start -w @vistara/api",
+    "test": "npm run test -w @vistara/api",
+    "typecheck": "tsc -p apps/api --noEmit && tsc -p apps/web --noEmit",
+    "seats": "node tools/extract-seats.mjs"
+  },
+  "devDependencies": { "concurrently": "^9.1.0", "typescript": "^5.7.0", "puppeteer-core": "^23.0.0" },
+  "engines": { "node": ">=22.18" }
+}

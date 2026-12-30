@@ -1,0 +1,46 @@
+/* additions for the React app; the original look lives in the other files */
+.header-top select { padding: 10px; border-radius: 6px; border: 0; }
+.cat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.cat-card { display: block; padding: 28px 20px; border-radius: 10px; background: #0D2A20; color: #EEF1EB; text-decoration: none; }
+.cat-card b { display: block; font: 800 24px "Archivo", Arial, sans-serif; color: #F5B93F; }
+.cat-card.soon { opacity: .55; }
+.chips { flex-wrap: wrap; }
+.fixtures .fixture { flex-wrap: wrap; }
+.booking { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.venue-page { padding-left: 0; padding-right: 0; }
+.venue-stage { position: relative; width: calc(100% - 48px); max-width: 2000px; margin: 0 auto; height: calc(100vh - 150px); min-height: 520px; background: #06170F; border-radius: 12px; overflow: hidden; }
+.venue-stage:fullscreen { width: 100%; max-width: none; height: 100%; border-radius: 0; }
+.venue-frame { width: 100%; height: 100%; border: 0; display: block; }
+.venue-actions { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 8px; z-index: 5; }
+.venue-btn { background: rgba(10,20,16,.85); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+.venue-below { display: flex; gap: 20px; align-items: flex-start; margin-top: 20px; }
+.venue-below > :last-child { flex: 1; max-width: 420px; }
+.seat-area { overflow-x: auto; }
+.seat-area .row { flex-wrap: nowrap; }
+.seat { flex: none; }
+.seat:disabled { background: #5b6a62; color: #cfd6d1; cursor: not-allowed; }
+.blocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.blocks a { display: block; padding: 10px 12px; background: #fff; border: 1px solid #D3DACF; border-radius: 8px; text-decoration: none; }
+.line { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.line button { border: 0; background: none; color: #7A1E3C; cursor: pointer; padding: 0 0 0 8px; }
+.ticket { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 12px; padding: 20px; background: #fff; border: 1px solid #D3DACF; border-radius: 10px; }
+.ticket img { width: 140px; height: 140px; }
+.ticket.off { opacity: .5; }
+.stadium-pick { width: 100%; display: block; border-radius: 10px; }
+.stadium-pick polygon { fill: transparent; cursor: pointer; }
+.stadium-pick polygon:hover, .stadium-pick polygon.on { fill: rgba(245,185,63,.45); stroke: #fff; stroke-width: 3; }
+.scroll { overflow-x: auto; }
+@media (max-width: 800px) {
+  .booking { grid-template-columns: 1fr; }
+  .header-top, .strip .shell, .two-cols, .checkout, .footer-cols, .promise, .eventhead-row, .menu ul { flex-wrap: wrap; }
+  h1 { font-size: 30px; }
+}
+.eventhead-row > .btn { align-self: flex-start; }
+.login { max-width: 460px; }
+.wide-btn { width: 100%; margin-bottom: 10px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.or { display: flex; align-items: center; gap: 12px; color: #4B5B53; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: #D3DACF; }
+.login form { margin-top: 16px; }
+.otp { letter-spacing: 10px; font-size: 24px; text-align: center; }
+.dev-code { padding: 10px; border: 1px dashed #B6C1B2; border-radius: 6px; background: #EEF1EB; }
