@@ -60,3 +60,18 @@ Set `ADMIN_EMAILS` in `.env`, register with that email, and open the verificatio
 - Concerts and a waiting list are not built.
 - Live updates and rate limits are kept in memory, so run a single server instance. Serverless hosting such as Vercel does not suit this.
 - Teams, leagues and prices are sample data.
+
+## Deploy on Vercel
+
+The whole site deploys from the repo root (`vercel.json`): the React app is static and the API runs as one function (`api/index.js`).
+
+1. Create a free PostgreSQL database (Neon, Supabase or Vercel Postgres) and copy its connection string.
+2. In Vercel: Project Settings > Environment Variables, add
+   - `DATABASE_URL` the connection string
+   - `NODE_ENV` = `production`
+   - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
+   - optional: `RESEND_API_KEY` (email codes), `ADMIN_EMAILS`
+3. Framework preset "Other", root directory = repo root, then redeploy. Tables and sample events are created on the first request.
+4. In Firebase > Authentication > Settings > Authorized domains, add your `*.vercel.app` domain.
+
+On Vercel, seat availability refreshes by polling every 8 seconds (no live push) and rate limits are per function instance.

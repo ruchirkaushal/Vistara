@@ -25,9 +25,40 @@ export function useLiveSeats(eventId: string, onChange: (m: { section: string; s
   const latest = useRef(onChange);
   latest.current = onChange;
   useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    // Without a live connection (serverless hosting) look for changes every few seconds instead.
+    const poll = () => {
+      let before: Map<string, Set<string>> | null = null;
+      const check = async () => {
+        try {
+          const r = await fetch(`/api/events/${eventId}/locks`);
+          if (!r.ok) return;
+          const now = new Map<string, Set<string>>(Object.entries((await r.json()).taken as Record<string, string[]>).map(([s, l]) => [s, new Set(l)]));
+          if (before) {
+            for (const [section, seats] of now) {
+              const gone = [...seats].filter((x) => !before!.get(section)?.has(x));
+              if (gone.length) latest.current({ section, seats: gone, state: "taken" });
+            }
+            for (const [section, seats] of before) {
+              const back = [...seats].filter((x) => !now.get(section)?.has(x));
+              if (back.length) latest.current({ section, seats: back, state: "free" });
+            }
+          }
+          before = now;
+        } catch { /* try again next time */ }
+      };
+      void check();
+      timer = setInterval(check, 8000);
+    };
     const source = new EventSource(`/api/events/${eventId}/live`);
     source.onmessage = (e) => latest.current(JSON.parse(e.data));
-    return () => source.close();
+    source.onerror = () => {
+      if (source.readyState === EventSource.CLOSED && !timer) poll();
+    };
+    return () => {
+      source.close();
+      clearInterval(timer);
+    };
   }, [eventId]);
 }
 

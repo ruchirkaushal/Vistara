@@ -122,6 +122,15 @@ export async function seatMap(eventId: string, code: string, { holdId }: { holdI
 }
 
 // for the 3D view: every taken seat and every price, section by section
+// Only the seats held or sold right now: small enough for pages to poll.
+export async function lockedSeats(eventId: string) {
+  const e = await eventRow(eventId);
+  if (!e) return null;
+  const taken: Record<string, string[]> = {};
+  for (const l of await locksOf(eventId)) (taken[l.section_code] ||= []).push(l.seat_label);
+  return { taken };
+}
+
 export async function venueState(eventId: string) {
   const e = await eventRow(eventId);
   if (!e) return null;

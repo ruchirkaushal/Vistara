@@ -40,7 +40,7 @@ function createPostgres() {
   const pool = new Pool({
     connectionString: config.databaseUrl,
     ssl: local || process.env.PGSSL === "disable" ? false : { rejectUnauthorized: false },
-    max: Number(process.env.PG_POOL_MAX || 5),
+    max: Number(process.env.PG_POOL_MAX || (config.onVercel ? 3 : 5)),
   });
 
   const wrap = (client) => ({
@@ -168,7 +168,7 @@ let readyPromise = null;
 db.ready = () => {
   if (!readyPromise) {
     readyPromise = (async () => {
-      const schema = fs.readFileSync(path.join(import.meta.dirname, "schema.sql"), "utf8");
+      const schema = fs.readFileSync(path.join(config.apiRoot, "src", "db", "schema.sql"), "utf8");
       await db.exec(schema);
       await seedIfEmpty(db);
     })().catch((err) => {

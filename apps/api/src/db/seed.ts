@@ -37,7 +37,7 @@ export async function seed(db: any, { now = Date.now(), soldSeats = true } = {})
     for (const v of VENUES) {
       await t.run("INSERT INTO venues (id, name, city, entrance, viewer) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",
         [v.id, v.name, v.city, v.entrance, v.viewer]);
-      const file = path.join(import.meta.dirname, "..", "..", "data", "venues", `${v.id}.json`);
+      const file = path.join(config.apiRoot, "data", "venues", `${v.id}.json`);
       const sections = JSON.parse(fs.readFileSync(file, "utf8"));
       for (let i = 0; i < sections.length; i++) {
         const s = sections[i];

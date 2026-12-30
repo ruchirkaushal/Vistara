@@ -20,9 +20,14 @@ const list = (value) =>
     .filter(Boolean);
 
 const port = Number(env.PORT || 3000);
+// On Vercel the bundled code lives elsewhere, so data files are found from the project root.
+const onVercel = Boolean(env.VERCEL);
+const vercelUrl = env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL;
 
 export default {
   port,
+  onVercel,
+  apiRoot: onVercel ? path.join(process.cwd(), "apps", "api") : path.join(import.meta.dirname, ".."),
   isProd: env.NODE_ENV === "production",
 
   // Database: PostgreSQL when DATABASE_URL is set, otherwise a SQLite file (zero setup).
@@ -45,7 +50,7 @@ export default {
   adminEmails: list(env.ADMIN_EMAILS).map((e) => e.toLowerCase()),
 
   // Links in emails point here
-  appUrl: (env.APP_URL || (env.NODE_ENV === "production" ? `http://localhost:${port}` : "http://localhost:5173")).replace(/\/$/, ""),
+  appUrl: (env.APP_URL || (vercelUrl ? `https://${vercelUrl}` : env.NODE_ENV === "production" ? `http://localhost:${port}` : "http://localhost:5173")).replace(/\/$/, ""),
 
   // Email (optional). Without a key, emails are printed in the server log instead.
   resendApiKey: env.RESEND_API_KEY || "",
