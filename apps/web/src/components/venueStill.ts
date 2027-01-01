@@ -9,7 +9,7 @@ export const STILLS: Record<string, { src: string; alt: string; place: string; c
 export const stillFor = (c: Category) => STILLS[c] ?? STILLS.football;
 
 // Poster for a fixture when we have one (cricket), otherwise the sport's cover.
-const POSTERS = new Set(["gujarat-titans-vs-mumbai-indians", "gujarat-titans-vs-chennai-super-kings", "royal-challengers-bengaluru-vs-gujarat-titans", "gujarat-titans-vs-sunrisers-hyderabad", "mumbai-indians-vs-chennai-super-kings"]);
+const POSTERS = new Set(["mohun-bagan-sg-vs-east-bengal-fc", "mumbai-city-fc-vs-kerala-blasters-fc", "bengaluru-fc-vs-fc-goa", "chennaiyin-fc-vs-northeast-united-fc", "odisha-fc-vs-jamshedpur-fc", "gujarat-titans-vs-mumbai-indians", "gujarat-titans-vs-chennai-super-kings", "royal-challengers-bengaluru-vs-gujarat-titans", "gujarat-titans-vs-sunrisers-hyderabad", "mumbai-indians-vs-chennai-super-kings"]);
 export function coverFor(title: string, category: Category) {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   return POSTERS.has(slug) ? `/images/fixtures/${slug}.jpg` : stillFor(category).cover;

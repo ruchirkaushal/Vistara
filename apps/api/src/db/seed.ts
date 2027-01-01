@@ -12,9 +12,11 @@ export const VENUES = [
 
 // day: days after the coming Saturday. factor: price multiplier. sold: % of seats already gone.
 const EVENTS = [
-  ["football", "football", "Indian Super League", "Mumbai City FC vs Bengaluru FC", "Matchweek 12", 0, "19:30", 1, 20],
-  ["football", "football", "Indian Super League", "FC Goa vs Mumbai City FC", "Matchweek 13", 1, "19:30", 0.8, 25],
-  ["football", "football", "Indian Super League", "Bengaluru FC vs Kerala Blasters FC", "Matchweek 14", 3, "19:30", 1.1, 15],
+  ["football", "football", "Indian Super League", "Mohun Bagan SG vs East Bengal FC", "Matchweek 12", 0, "20:00", 1.3, 25],
+  ["football", "football", "Indian Super League", "Mumbai City FC vs Kerala Blasters FC", "Matchweek 12", 1, "20:00", 1, 20],
+  ["football", "football", "Indian Super League", "Bengaluru FC vs FC Goa", "Matchweek 13", 4, "20:00", 0.9, 22],
+  ["football", "football", "Indian Super League", "Chennaiyin FC vs Northeast United FC", "Matchweek 13", 7, "20:00", 0.8, 18],
+  ["football", "football", "Indian Super League", "Odisha FC vs Jamshedpur FC", "Matchweek 14", 8, "20:00", 0.8, 15],
   ["cricket", "cricket", "Indian Premier League", "Gujarat Titans vs Mumbai Indians", "Night match", 1, "19:30", 1, 45],
   ["cricket", "cricket", "Indian Premier League", "Gujarat Titans vs Chennai Super Kings", "Night match", 8, "19:30", 1.2, 55],
   ["cricket", "cricket", "Indian Premier League", "Royal Challengers Bengaluru vs Gujarat Titans", "Night match", 15, "19:30", 1.3, 50],
