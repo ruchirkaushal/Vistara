@@ -3,9 +3,9 @@ import { Link, useParams } from "react-router-dom";
 import { rupees, type EventSummary, type SectionSummary } from "@vistara/shared";
 import { useApi } from "../api.ts";
 import Steps from "../components/Steps.tsx";
-import StadiumPicker from "../components/StadiumPicker.tsx";
+import VenueStage from "../components/VenueStage.tsx";
+import { useBasket } from "../booking.tsx";
 import { EmptyState, ErrorState, Skeleton } from "../components/States.tsx";
-import { stillFor } from "../components/venueStill.ts";
 
 export default function Event() {
   const { id } = useParams();
@@ -14,6 +14,7 @@ export default function Event() {
   const [group, setGroup] = useState("");
   const [sort, setSort] = useState<"price" | "view">("price");
   const e = event.data?.event;
+  const basketApi = useBasket();
 
   if (event.error) return <div className="section shell"><ErrorState title="We could not load this event" onRetry={event.reload}>{event.error}</ErrorState></div>;
   if (!e) return <div className="section shell" aria-busy="true"><Skeleton lines={4} height={28} label="Loading event" /><span className="skel" style={{ height: 260 }} /></div>;
@@ -21,7 +22,6 @@ export default function Event() {
   const sections = secs.data?.sections;
   const groups = [...new Set(sections?.map((s) => s.group))];
   const current = group || groups[0];
-  const still = stillFor(e.category);
   const blocks = (sections ?? []).filter((s) => s.group === current)
     .sort((a, b) => sort === "price" ? a.minPrice - b.minPrice || a.code.localeCompare(b.code) : b.maxPrice - a.maxPrice || a.code.localeCompare(b.code));
 
@@ -43,10 +43,9 @@ export default function Event() {
         {!e.onSale ? <EmptyState title="Tickets are not on sale" action={<Link className="btn btn-dark" to="/events">See other events</Link>}>This event is {e.status === "cancelled" ? "cancelled" : "no longer on sale"}.</EmptyState> : (
           <>
             <Steps at={1} />
-            <h2 className="pick-h">Choose a block</h2>
-            {e.category === "football"
-              ? <StadiumPicker picked={current ?? ""} onPick={setGroup} image={still.src} />
-              : <figure className="venue-still"><img src={still.src} alt={still.alt} width="860" height="570" /><figcaption>{e.venue}. Choose an area below, or open the 3D view above.</figcaption></figure>}
+            <h2 className="pick-h">Pick your seat in 3D</h2>
+            <div className="venue-page embedded-wrap"><VenueStage event={e} id={e.id} embedded basketApi={basketApi} /></div>
+            <h2 className="pick-h">Or choose from a list</h2>
             {secs.error ? <ErrorState title="We could not load the blocks" onRetry={secs.reload}>{secs.error}</ErrorState>
               : !sections ? <div className="blocks-skel" aria-busy="true"><span className="sr-only" role="status">Loading blocks…</span>{Array.from({ length: 6 }, (_, i) => <span key={i} className="skel" style={{ height: 84 }} />)}</div>
               : !sections.length ? <EmptyState title="No blocks listed yet">Try the 3D view instead.</EmptyState> : (

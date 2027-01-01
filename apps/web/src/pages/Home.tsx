@@ -3,7 +3,7 @@ import { CATEGORIES, type EventSummary } from "@vistara/shared";
 import { useApi } from "../api.ts";
 import { EventCard, EventListSkeleton } from "../components/EventList.tsx";
 import { ErrorState, EmptyState } from "../components/States.tsx";
-import { STILLS, stillFor, coverFor } from "../components/venueStill.ts";
+import { STILLS } from "../components/venueStill.ts";
 
 const TILE_IMG: Record<string, string> = { football: STILLS.football.cover, cricket: STILLS.cricket.cover, motorsport: STILLS.motorsport.cover };
 const TILE_TEXT: Record<string, string> = { football: "Mumbai Football Arena", cricket: "Narendra Modi Stadium", motorsport: "Buddh International Circuit" };
@@ -13,7 +13,6 @@ export default function Home() {
   const { data, error, reload } = useApi<{ events: EventSummary[] }>(`/events?city=${encodeURIComponent(city)}`);
   const events = data?.events;
   const next = events?.[0];
-  const still = stillFor(next?.category ?? "football");
   return (
     <>
       <section className="home-hero" aria-labelledby="home-h1">
@@ -23,10 +22,6 @@ export default function Home() {
             <p>See the view from your exact seat in 3D, pay, and get tickets on your phone.</p>
             <Link className="btn btn-gold" to="/events">See events</Link>
           </div>
-          <figure className="home-hero-still">
-            <img src={next ? coverFor(next.title, next.category) : still.cover} alt={next ? next.title : still.place} width="860" height="570" />
-            <figcaption>{next ? next.venue : "Live sport across India"}</figcaption>
-          </figure>
         </div>
       </section>
 

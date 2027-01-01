@@ -34,3 +34,8 @@ body.venue-locked { overflow: hidden; }
   .venue-pay .btn-gold { max-width: 60%; font-size: 15px; padding: 8px 12px; }
 }
 .venue-cover .btn-dark { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); }
+
+/* 3D stage embedded in the event page: tall, full content width */
+.embedded-wrap { padding-top: 0; margin-bottom: 32px; }
+.venue-page .venue-stage.embedded { width: 100%; height: clamp(620px, 88dvh, 980px); border-radius: 12px; overflow: hidden; }
+@media (max-width: 800px) { .venue-page .venue-stage.embedded { height: clamp(520px, 82dvh, 760px); border-radius: 0; } }

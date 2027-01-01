@@ -29,14 +29,18 @@ a.evcard:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,42,
 @media (min-width: 900px) { .filters { flex-direction: row; flex-wrap: wrap; gap: 8px 24px; align-items: center; } }
 
 /* ----- home ----- */
-.home-hero { padding: 32px 0 40px; background: var(--ink-deep); color: var(--mist); }
-.home-hero-row { display: grid; gap: 24px; align-items: center; }
-.home-hero h1 { margin: 0 0 12px; font-size: clamp(2rem, 7vw, 3.5rem); }
-.home-hero p { margin: 0 0 20px; font-size: 1.125rem; color: var(--on-dark-2); max-width: 34em; }
-.home-hero-still { margin: 0; }
-.home-hero-still img { display: block; width: 100%; height: auto; aspect-ratio: 860 / 570; object-fit: cover; border-radius: 12px; background: #10211B; }
-.home-hero-still figcaption { margin-top: 8px; font-size: 14px; color: var(--on-dark-2); }
-@media (min-width: 900px) { .home-hero { padding: 56px 0; } .home-hero-row { grid-template-columns: 1fr 1fr; gap: 48px; } }
+.home-hero {
+  padding: 56px 0;
+  background:
+    linear-gradient(90deg, rgba(6,23,15,.88) 0%, rgba(6,23,15,.55) 55%, rgba(6,23,15,.25) 100%),
+    url("/images/stadium-bg.png") center / cover no-repeat var(--ink-deep);
+  color: var(--mist);
+}
+.home-hero-row { display: flex; align-items: center; }
+.home-hero-text { max-width: 680px; }
+.home-hero h1 { margin: 0 0 12px; font-size: clamp(2rem, 7vw, 3.75rem); color: var(--mist); }
+.home-hero p { margin: 0 0 24px; font-size: 1.125rem; color: var(--mist); max-width: 34em; }
+@media (min-width: 900px) { .home-hero { padding: 96px 0; } }
 .sport-tiles { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 640px) { .sport-tiles { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) { .sport-tiles { grid-template-columns: repeat(4, 1fr); } }
