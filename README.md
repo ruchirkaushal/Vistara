@@ -75,3 +75,19 @@ The whole site deploys from the repo root (`vercel.json`): the React app is stat
 4. In Firebase > Authentication > Settings > Authorized domains, add your `*.vercel.app` domain.
 
 On Vercel, seat availability refreshes by polling every 8 seconds (no live push) and rate limits are per function instance.
+
+### Security headers, caching and CSP
+
+`vercel.json` also sets security headers, cache rules and a report-only Content-Security-Policy. The reasons for each CSP source, and what to edit once you have a domain (canonical URL, sitemap), are in `docs/seo.md`. Build sizes and speed-up ideas are in `docs/performance.md`.
+
+After the first deploy run `node tools/make-sitemap.mjs https://YOUR-DOMAIN apps/web/public/sitemap.xml`, commit it and uncomment the `Sitemap:` line in `apps/web/public/robots.txt`.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+
+1. **verify**: `npm ci`, `npm run typecheck`, API tests on in-memory PostgreSQL (`DATABASE_URL=pglite://memory npm test`), `npm run build:vercel` (the command Vercel runs) and a `vercel.json` JSON check.
+2. **e2e** (best effort, `continue-on-error`): builds the app, serves it on a temporary SQLite file, and runs `tools/e2e.mjs` in the runner's Chrome. The 3D pages need WebGL, so this job can fail on a runner without a GPU without blocking merges; screenshots are uploaded as an artifact.
+
+Dependabot (`.github/dependabot.yml`) opens weekly npm and GitHub Actions update pull requests. No secrets are used in CI.
+

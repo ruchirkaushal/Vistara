@@ -1,0 +1,52 @@
+/* Motion layer. Only transform and opacity, 150-450ms, ease-out. Reduced-motion users get none of it (see foundation.css).
+   Everything here is progressive: without it the pages still work and look finished. */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes drawCheck { to { stroke-dashoffset: 0; } }
+@keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(245,185,63,.55); } 100% { box-shadow: 0 0 0 14px rgba(245,185,63,0); } }
+
+/* every page slides in as it mounts */
+main > * { animation: rise .32s cubic-bezier(.22,.68,.24,1) both; }
+main > .venue-page { animation: fade .3s ease-out both; }
+
+/* lists and grids appear one after another (capped so long lists do not wait) */
+.fixtures > *, .cat-cards > *, .blocks > *, .steps3 > *, .ticket, .events-grid > *, .state, .note { animation: rise .4s cubic-bezier(.22,.68,.24,1) both; }
+:is(.fixtures, .cat-cards, .blocks, .steps3, .events-grid) > :nth-child(2) { animation-delay: 50ms; }
+:is(.fixtures, .cat-cards, .blocks, .steps3, .events-grid) > :nth-child(3) { animation-delay: 100ms; }
+:is(.fixtures, .cat-cards, .blocks, .steps3, .events-grid) > :nth-child(4) { animation-delay: 150ms; }
+:is(.fixtures, .cat-cards, .blocks, .steps3, .events-grid) > :nth-child(5) { animation-delay: 200ms; }
+:is(.fixtures, .cat-cards, .blocks, .steps3, .events-grid) > :nth-child(n+6) { animation-delay: 250ms; }
+
+/* touch and pointer feedback */
+@media (hover: hover) {
+  .fixtures .fixture, .cat-card, .blocks a, .event-card { transition: transform .2s ease-out, box-shadow .2s ease-out, border-color .2s; }
+  .fixtures .fixture:hover, .cat-card:not(.soon):hover, .blocks a:hover, .event-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(13,42,32,.14); border-color: #B6C1B2; }
+  .chip { transition: background-color .15s, color .15s, transform .15s; }
+  .chip:hover:not(.on) { transform: translateY(-1px); background: #F4F6F2; }
+}
+.btn-gold:not(:disabled):focus-visible, .btn-gold.attn { animation: pulseRing 1.4s ease-out 2; }
+.seat { transition: transform .12s ease-out, background-color .12s; }
+.seat:not(:disabled):active { transform: scale(.9); }
+.seat.picked { animation: pop .18s ease-out; }
+
+/* things that appear on demand */
+.paybar { animation: slideUp .3s cubic-bezier(.22,.68,.24,1) both; }
+dialog.confirm[open] { animation: pop .2s ease-out both; }
+dialog.confirm[open]::backdrop { animation: fade .2s ease-out both; }
+.header-panel.open { animation: rise .2s ease-out both; }
+.steps-bar i { transition: width .45s cubic-bezier(.22,.68,.24,1); }
+.steps .current { animation: pop .3s ease-out both; }
+
+/* hero and success moments */
+.hero h1, .hero p, .hero .btn { animation: rise .6s cubic-bezier(.22,.68,.24,1) both; }
+.hero p { animation-delay: .08s; }
+.hero .btn { animation-delay: .16s; }
+.hero { animation: fade .8s ease-out both; }
+.done-check { width: 64px; height: 64px; }
+.done-check circle { fill: none; stroke: #0D2A20; stroke-width: 3; }
+.done-check path { fill: none; stroke: #0D2A20; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: drawCheck .45s .2s ease-out forwards; }
+.ticket { animation-name: pop; }
+.ticket img { transition: transform .25s ease-out; }
+@media (hover: hover) { .ticket img:hover { transform: scale(1.04); } }

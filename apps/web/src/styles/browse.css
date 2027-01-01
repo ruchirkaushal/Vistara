@@ -1,1 +1,93 @@
-/* browse page styles (owned by the browse work) */
+/* Browse pages: Home, Events, Event, Seats. Tokens in foundation.css. */
+.page-h1 { margin: 0 0 16px; font-size: clamp(1.75rem, 5vw, 2.5rem); }
+
+/* ----- event cards: the whole card is one link, no loud button ----- */
+.evgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.evgrid.one { grid-template-columns: minmax(0, 720px); }
+.evcard { display: flex; flex-direction: column; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; transition: transform .15s ease-out, box-shadow .15s ease-out; }
+a.evcard:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,42,32,.14); }
+.evcard-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; background: #E1E6DD; }
+.evcard-body { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; flex: 1; }
+.evcard-sport { font-size: 14px; font-weight: 600; color: var(--wine); }
+.evcard-title { font: 700 1.25rem/1.2 "Archivo", Arial, sans-serif; }
+.evcard-meta { font-size: 15px; color: var(--ink-2); }
+.evcard-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; min-height: 44px; }
+.evcard-price { font-size: 15px; }
+.evcard-price b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.evcard-go { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.evcard.next { flex-direction: row; }
+.evcard.next .evcard-img { width: 40%; aspect-ratio: auto; min-height: 200px; }
+.evcard.skeleton { min-height: 240px; }
+.evcard.skeleton .evcard-img { height: auto; aspect-ratio: 16 / 7; border-radius: 0; }
+@media (max-width: 640px) { .evcard.next { flex-direction: column; } .evcard.next .evcard-img { width: 100%; aspect-ratio: 16 / 7; min-height: 0; } }
+
+/* ----- events filters ----- */
+.filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.filters .chips, .block-tools .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.count { margin: 8px 0 16px; color: var(--ink-2); }
+@media (min-width: 900px) { .filters { flex-direction: row; flex-wrap: wrap; gap: 8px 24px; align-items: center; } }
+
+/* ----- home ----- */
+.home-hero { padding: 32px 0 40px; background: var(--ink-deep); color: var(--mist); }
+.home-hero-row { display: grid; gap: 24px; align-items: center; }
+.home-hero h1 { margin: 0 0 12px; font-size: clamp(2rem, 7vw, 3.5rem); }
+.home-hero p { margin: 0 0 20px; font-size: 1.125rem; color: var(--on-dark-2); max-width: 34em; }
+.home-hero-still { margin: 0; }
+.home-hero-still img { display: block; width: 100%; height: auto; aspect-ratio: 860 / 570; object-fit: cover; border-radius: 12px; background: #10211B; }
+.home-hero-still figcaption { margin-top: 8px; font-size: 14px; color: var(--on-dark-2); }
+@media (min-width: 900px) { .home-hero { padding: 56px 0; } .home-hero-row { grid-template-columns: 1fr 1fr; gap: 48px; } }
+.sport-tiles { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .sport-tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .sport-tiles { grid-template-columns: repeat(4, 1fr); } }
+.sport-tile { display: flex; flex-direction: column; justify-content: flex-end; min-height: 140px; padding: 14px 16px; border-radius: 12px; background: var(--ink) center / cover no-repeat; color: #fff; text-decoration: none; }
+.sport-name { font: 800 1.5rem "Archivo", Arial, sans-serif; color: #fff; }
+.sport-sub { font-size: 14px; color: var(--mist); }
+.sport-tile.soon { background: #E1E6DD; border: 1px dashed var(--ink-2); cursor: not-allowed; }
+.sport-tile.soon .sport-name, .sport-tile.soon .sport-sub { color: var(--ink-2); }
+.how { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 720px) { .how { grid-template-columns: repeat(3, 1fr); } }
+.how li { display: flex; gap: 14px; align-items: flex-start; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 12px; color: var(--ink-2); }
+.how b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: var(--gold); font: 800 1.125rem "Archivo", Arial, sans-serif; }
+.how strong { display: block; margin-bottom: 2px; color: var(--ink); }
+
+/* ----- event page ----- */
+.eventhead-row { align-items: flex-start; }
+.pick-h { margin: 24px 0 12px; font-size: 1.25rem; }
+.venue-still { margin: 0; }
+.venue-still img { display: block; width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; }
+.venue-still figcaption { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+.stadium-pick polygon { cursor: pointer; outline: none; }
+.stadium-pick polygon:focus-visible { fill: rgba(245,185,63,.5); stroke: #F5B93F; stroke-width: 6; paint-order: stroke; }
+.stadium-pick polygon.on { stroke: #fff; }
+.block-tools { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-top: 20px; }
+.area-pick { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.area-pick select { min-height: 44px; padding: 8px 12px; font-size: 16px; border: 1px solid var(--ink-2); border-radius: 8px; background: #fff; }
+.blocks { list-style: none; margin: 8px 0 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 12px; }
+.blocks a { display: flex; flex-direction: column; gap: 2px; min-height: 84px; padding: 12px; color: var(--ink); }
+.blocks a:hover { border-color: var(--ink); }
+.blk-price { font-weight: 600; font-variant-numeric: tabular-nums; }
+.blocks-skel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 12px; margin-top: 16px; }
+
+/* ----- seats ----- */
+.seat-area { min-width: 0; overflow: visible; }
+.seat-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; align-items: center; margin-bottom: 12px; }
+.seat-count { margin: 0; font-weight: 700; font-size: 1.125rem; }
+.seat-count.full { color: var(--wine); }
+.seat-key { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.seat-key li { display: flex; align-items: center; gap: 6px; }
+.seat-key .seat { display: inline-grid; place-items: center; width: 28px; height: 28px; font-size: 14px; border: 2px solid var(--ink-2); border-radius: 6px; }
+.seat-scroll { overflow: auto; max-height: 70vh; padding-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; overscroll-behavior: contain; }
+.pitchline { position: sticky; left: 0; padding: 8px; font-size: 14px; background: #17462F; color: #fff; }
+.srow { display: flex; align-items: center; gap: 4px; margin-top: 4px; width: max-content; }
+.srow-head { position: sticky; left: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; flex: none; width: 76px; height: 44px; padding: 0 8px; background: #fff; border-right: 1px solid var(--line); font-size: 14px; line-height: 1.15; }
+.srow-head b { font-size: 16px; }
+.srow-head span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.seat-scroll .seat { flex: none; width: 44px; height: 44px; padding: 0; border: 4px solid transparent; background-clip: padding-box; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.seat.free { background-color: #BFD2C4; color: var(--ink); }
+.seat.picked { background-color: var(--gold); color: var(--ink); font-weight: 800; }
+.seat-scroll .seat.picked { box-shadow: inset 0 0 0 2px var(--ink); }
+.seat.taken, .seat:disabled { background-color: #4B5B53; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 3px, transparent 3px 7px); color: #fff; cursor: not-allowed; }
+.seat:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 3; position: relative; }
+.seat-scroll:focus-visible { outline: 3px solid var(--ink); }
+@media (max-width: 800px) { .seat-scroll { max-height: 60vh; } }

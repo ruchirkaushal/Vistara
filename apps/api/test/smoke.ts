@@ -132,6 +132,177 @@ await check("refund frees the seats", async () => {
   assert.equal((await boss("POST", `/admin/orders/${order.orderNo}/refund`, {})).body.order.status, "refunded");
 });
 
+// ---------- platform checks ----------
+const boss = client();
+await boss("POST", "/auth/login", { email: "boss@example.com", password: "Secret123" });
+
+await check("health reports version and database latency, nothing secret", async () => {
+  const r = await guest("GET", "/health");
+  assert.equal(r.status, 200);
+  assert.equal(r.body.ok, true);
+  assert.equal(typeof r.body.dbLatencyMs, "number");
+  assert.ok(r.body.version);
+  assert.ok(!JSON.stringify(r.body).includes("postgres://"));
+});
+
+await check("API answers carry a strict CSP; CORS only for listed origins", async () => {
+  const config = (await import("../src/config.ts")).default;
+  const { API_CSP } = await import("../src/lib/csp.ts");
+  const plain = await fetch(base + "/events", { headers: { Origin: "https://evil.example" } });
+  assert.equal(plain.headers.get("content-security-policy"), API_CSP);
+  assert.equal(plain.headers.get("access-control-allow-origin"), null);
+  config.corsOrigins.push("https://site.example");
+  const ok = await fetch(base + "/events", { method: "OPTIONS", headers: { Origin: "https://site.example" } });
+  assert.equal(ok.status, 204);
+  assert.equal(ok.headers.get("access-control-allow-origin"), "https://site.example");
+  assert.equal(ok.headers.get("access-control-allow-credentials"), "true");
+  config.corsOrigins.pop();
+});
+
+await check("logging in replaces the old session token", async () => {
+  const login = () => fetch(base + "/auth/login", { method: "POST", headers: { "Content-Type": "application/json", cookie: old }, body: JSON.stringify({ email: "boss@example.com", password: "Secret123" }) });
+  let old = "";
+  const first = await login();
+  old = first.headers.get("set-cookie")!.split(";")[0];
+  const second = await login();
+  const fresh = second.headers.get("set-cookie")!.split(";")[0];
+  assert.notEqual(fresh, old);
+  const me = (cookie: string) => fetch(base + "/auth/me", { headers: { cookie } }).then((r) => r.json()) as Promise<any>;
+  assert.equal((await me(old)).user, null);
+  assert.equal((await me(fresh)).user.email, "boss@example.com");
+});
+
+await check("migrations are recorded and safe to run again", async () => {
+  const { migrate } = await import("../src/db/migrate.ts");
+  const rows = await db.all("SELECT version FROM schema_migrations ORDER BY version");
+  assert.deepEqual(rows.map((r: any) => Number(r.version)), [1, 2, 3, 4]);
+  assert.deepEqual(await migrate(db), []);
+  // a database that lost its record of 001 (or never had one) just records it again
+  await db.run("DELETE FROM schema_migrations WHERE version = 1");
+  assert.deepEqual(await migrate(db), ["001_init"]);
+  assert.equal(Number((await db.get("SELECT COUNT(*) AS n FROM users")).n) > 0, true);
+});
+
+await check("rate limits live in the database and reset after their window", async () => {
+  const { rateLimit } = await import("../src/lib/rateLimit.ts");
+  process.env.DISABLE_RATE_LIMIT = "false";
+  try {
+    const limit = rateLimit({ name: "t", windowMinutes: 10, max: 3 });
+    const hit = (ip: string) => new Promise<any>((resolve) => {
+      const headers: Record<string, string> = {};
+      limit({ ip } as any, { set: (k: string, v: string) => (headers[k] = v) } as any, (err?: any) => resolve({ err, headers })).catch((err: any) => resolve({ err, headers }));
+    });
+    for (let i = 0; i < 3; i++) assert.equal((await hit("1.1.1.1")).err, undefined);
+    const blocked = await hit("1.1.1.1");
+    assert.equal(blocked.err.status, 429);
+    assert.equal(blocked.err.code, "too_many_requests");
+    assert.ok(Number(blocked.headers["Retry-After"]) > 0);
+    assert.equal((await hit("2.2.2.2")).err, undefined);
+    await db.run("UPDATE rate_limits SET window_start = window_start - ? WHERE key LIKE 't:%'", [11 * 60 * 1000]);
+    assert.equal((await hit("1.1.1.1")).err, undefined);
+  } finally {
+    process.env.DISABLE_RATE_LIMIT = "true";
+  }
+});
+
+await check("production: no fake sold seats, no sample events, no dev codes, secure cookies", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const out = execFileSync(process.execPath, ["--disable-warning=ExperimentalWarning", new URL("./prodmode.ts", import.meta.url).pathname], { env: { ...process.env }, encoding: "utf8" });
+  const r = JSON.parse(out.trim().split("\n").pop()!);
+  assert.equal(r.venues, 3);
+  assert.ok(r.sections > 10);
+  assert.equal(r.events, 0);
+  assert.equal(r.listed, 0);
+  assert.equal(r.devSecrets, false);
+  assert.equal(r.secureCookie, true);
+  assert.equal(r.httpOnly, true);
+  assert.equal(r.health, true);
+  assert.ok(!r.errorBody.includes("stack") && !r.errorBody.includes(" at "));
+  // and demo seats are not invented in production mode
+  const config = (await import("../src/config.ts")).default;
+  const catalog = await import("../src/lib/catalog.ts");
+  const e = await db.get("SELECT id FROM events WHERE presold_pct > 0 LIMIT 1");
+  const sold = async () => (await catalog.venueState(e.id))!.taken;
+  const demoTaken = Object.values(await sold()).flat().length;
+  config.demoData = false;
+  const prodTaken = Object.values(await sold()).flat().length;
+  config.demoData = true;
+  assert.ok(demoTaken > prodTaken * 2, `${demoTaken} vs ${prodTaken}`);
+});
+
+await check("organiser API: only admins, validation, draft hidden until on sale", async () => {
+  for (const [m, u] of [["GET", "/admin/venues"], ["POST", "/admin/events"], ["GET", "/admin/audit"], ["GET", "/admin/events"]] as const)
+    assert.equal((await guest(m, u, m === "POST" ? {} : undefined)).status, 401);
+  const venues = (await boss("GET", "/admin/venues")).body.venues;
+  assert.deepEqual(venues.map((x: any) => x.id).sort(), ["cricket", "football", "racing"]);
+  const future = new Date(Date.now() + 40 * 86400000).toISOString();
+  const good = { venueId: "football", category: "football", competition: "Local Cup", title: "Test FC vs Demo United", subtitle: "Final", startsAt: future, priceFactor: 0.9, status: "draft" };
+  const bad = async (patch: any, field: string) => {
+    const r = await boss("POST", "/admin/events", { ...good, ...patch });
+    assert.equal(r.status, 400, JSON.stringify(patch));
+    assert.equal(r.body.error.field, field);
+  };
+  await bad({ venueId: "moon" }, "venueId");
+  await bad({ category: "cricket" }, "category");
+  await bad({ title: "x" }, "title");
+  await bad({ startsAt: "2001-01-01" }, "startsAt");
+  await bad({ startsAt: "soon" }, "startsAt");
+  await bad({ priceFactor: 9 }, "priceFactor");
+  await bad({ status: "cancelled" }, "status");
+  const made = await boss("POST", "/admin/events", good);
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  const id = made.body.event.id;
+  assert.equal(made.body.event.status, "draft");
+  assert.equal((await guest("GET", `/events/${id}`)).status, 404);
+  assert.ok(!(await guest("GET", "/events")).body.events.some((e: any) => e.id === id));
+  assert.ok((await boss("GET", "/admin/events")).body.events.some((e: any) => e.id === id));
+  const up = await boss("PATCH", `/admin/events/${id}`, { status: "on_sale", title: "Test FC vs Demo Town", priceFactor: 1.2 });
+  assert.equal(up.status, 200, JSON.stringify(up.body));
+  assert.equal(up.body.event.title, "Test FC vs Demo Town");
+  assert.equal((await guest("GET", `/events/${id}`)).body.event.onSale, true);
+  assert.equal((await boss("PATCH", `/admin/events/${id}`, {})).status, 400);
+  assert.equal((await boss("PATCH", "/admin/events/nope", { title: "Whatever" })).status, 404);
+  // once a seat is held the prices are frozen
+  const pick = await freeSeats(id, 1);
+  assert.equal((await guest("POST", "/holds", { eventId: id, section: pick.section, seats: pick.seats })).status, 201);
+  const frozen = await boss("PATCH", `/admin/events/${id}`, { priceFactor: 2 });
+  assert.equal(frozen.status, 409);
+  assert.equal(frozen.body.error.code, "price_locked");
+  assert.equal((await boss("PATCH", `/admin/events/${id}`, { title: "Test FC vs Demo City" })).status, 200);
+});
+
+await check("organiser API: order search with pages, cancel refunds once, everything is audited", async () => {
+  const all = (await boss("GET", "/admin/orders")).body;
+  assert.ok(all.total >= 3 && all.orders.length === all.total);
+  const one = (await boss("GET", "/admin/orders?pageSize=1&page=2")).body;
+  assert.equal(one.orders.length, 1);
+  assert.equal(one.pages, all.total);
+  assert.equal((await boss("GET", "/admin/orders?pageSize=0")).status, 400);
+  assert.equal((await boss("GET", "/admin/orders?status=weird")).status, 400);
+  assert.equal((await boss("GET", "/admin/orders?q=asha@example.com")).body.total, all.total);
+  assert.equal((await boss("GET", "/admin/orders?q=nobody%25")).body.total, 0);
+  const target = all.orders.find((o: any) => o.status === "paid");
+  assert.equal((await boss("GET", `/admin/orders?q=${target.orderNo.toLowerCase()}`)).body.total, 1);
+  const byEvent = (await boss("GET", `/admin/orders?event=${target.event.id}&status=paid`)).body;
+  assert.ok(byEvent.total >= 1 && byEvent.orders.every((o: any) => o.event.id === target.event.id));
+
+  const first = await boss("POST", `/admin/events/${target.event.id}/cancel`, {});
+  assert.equal(first.status, 200);
+  assert.equal(first.body.ok, true);
+  assert.equal(first.body.refunded, byEvent.total);
+  const again = await boss("POST", `/admin/events/${target.event.id}/cancel`, {});
+  assert.deepEqual(again.body, { ok: true, refunded: 0, failed: [] });
+  assert.equal((await boss("GET", `/admin/orders?event=${target.event.id}&status=paid`)).body.total, 0);
+  assert.equal((await boss("PATCH", `/admin/events/${target.event.id}`, { title: "Too late now" })).status, 409);
+  assert.equal((await boss("POST", "/admin/events/nope/cancel", {})).status, 404);
+
+  const log = (await boss("GET", "/admin/audit")).body;
+  const actions = log.entries.map((e: any) => e.action);
+  for (const a of ["event.create", "event.update", "event.cancel", "order.refund", "ticket.check_in"]) assert.ok(actions.includes(a), a);
+  assert.ok(log.entries.every((e: any) => e.actor === "boss@example.com"));
+  assert.equal((await boss("GET", "/admin/audit?action=event.cancel")).body.total, 2);
+});
+
 await check("form posts from other sites are refused", async () => {
   const r = await fetch(base + "/holds", { method: "POST", body: "a=1", headers: { "Content-Type": "application/x-www-form-urlencoded" } });
   assert.equal(r.status, 415);

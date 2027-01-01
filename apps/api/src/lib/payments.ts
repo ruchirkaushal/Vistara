@@ -1,24 +1,34 @@
 // =====================================================
-// payments.js - takes the money for an order.
+// payments.ts - takes and returns money.
 //
-// "demo" (the default) works like your current checkout: nothing is charged.
-// It only checks the card details look right. Test cards:
-//   4242 4242 4242 4242  -> paid
-//   4000 0000 0000 0002  -> declined (to test the error message)
-//
-// Going live: card numbers must never touch your own server (PCI rules).
-// Use the provider's checkout on the page (Razorpay Checkout or Stripe
-// Payment Element), which gives you a payment id. Then replace charge()
-// below with a call that confirms that payment id with the provider's API
-// and returns { provider, reference }. Nothing else in the backend changes.
+// PAYMENT_PROVIDER=demo (default): nothing is charged; card 4000000000000002 is declined.
+// PAYMENT_PROVIDER=razorpay: the browser pays inside Razorpay Checkout and the server
+// confirms it (see lib/razorpay.ts and docs/payments.md). Card numbers never reach us.
 // =====================================================
 import crypto from "node:crypto";
 import config from "../config.ts";
-import { ApiError } from "./errors.ts";
+import { ApiError, badRequest } from "./errors.ts";
+import { v } from "./validate.ts";
 
-async function charge({ amount, currency, card }) {
-  if (config.paymentProvider !== "demo") {
-    throw new ApiError(500, "payment_not_set_up", `Payment provider "${config.paymentProvider}" is not connected yet.`);
+export const providerName = () => process.env.PAYMENT_PROVIDER || config.paymentProvider || "demo";
+
+// the buyer checks shared by POST /orders and POST /payments/create
+export function parseBuyer(b: any) {
+  return {
+    firstName: v.firstName(b.firstName),
+    lastName: v.lastName(b.lastName),
+    email: v.email(b.email),
+    phone: v.phone(b.phone),
+    country: v.country(b.country),
+  };
+}
+export function requireTerms(b: any) {
+  if (b.acceptTerms !== true) throw badRequest("Please accept the ticket terms", "terms");
+}
+
+async function charge({ amount, currency, card }: any) {
+  if (providerName() !== "demo") {
+    throw new ApiError(400, "use_payment_window", "Pay through the payment window (POST /api/payments/create).");
   }
   if (!(amount > 0)) throw new ApiError(400, "bad_amount", "Nothing to pay.");
   if (card.number === "4000000000000002") {
@@ -34,8 +44,13 @@ async function charge({ amount, currency, card }) {
 }
 
 // money back (when a match is cancelled or staff refund an order)
-async function refund({ provider, reference, amount }) {
+async function refund({ provider, reference, amount }: any) {
   if (provider === "demo" || provider === "presold") return { ok: true, reference: "refund_" + reference, amount };
+  if (provider === "razorpay") {
+    const rz = await import("./razorpay.ts");
+    const r = await rz.refundPayment(reference, amount);
+    return { ok: true, reference: r.id as string, amount };
+  }
   throw new ApiError(500, "refund_not_set_up", `Refunds for "${provider}" are not connected yet.`);
 }
 

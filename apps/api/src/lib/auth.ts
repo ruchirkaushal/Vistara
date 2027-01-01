@@ -46,7 +46,7 @@ function cookieOptions(maxAgeMs) {
   if (config.crossSiteCookies) parts.push("SameSite=None", "Secure");
   else {
     parts.push("SameSite=Lax");
-    if (config.isProd) parts.push("Secure");
+    if (config.isProd || config.onVercel) parts.push("Secure");
   }
   return parts.join("; ");
 }
@@ -55,13 +55,22 @@ function readCookie(req, name) {
   const header = req.headers.cookie || "";
   for (const part of header.split(";")) {
     const i = part.indexOf("=");
-    if (i > -1 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    if (i > -1 && part.slice(0, i).trim() === name) {
+      try {
+        return decodeURIComponent(part.slice(i + 1).trim());
+      } catch {
+        return null; // a broken cookie value must not crash the request
+      }
+    }
   }
   return null;
 }
 
 // ---------- sessions ----------
 async function startSession(req, res, userId) {
+  // rotation: a token that was in the browser before logging in (for example one planted by an attacker) stops working
+  const old = readCookie(req, config.cookieName);
+  if (old) await db.run("DELETE FROM sessions WHERE id = ?", [sha256(old)]);
   const token = randomToken();
   const now = Date.now();
   const maxAge = config.sessionDays * 24 * 60 * 60 * 1000;

@@ -11,6 +11,7 @@ import "./styles/browse.css";
 import "./styles/venue.css";
 import "./styles/account.css";
 import "./styles/foundation.css";
+import "./styles/motion.css";
 import Layout from "./components/Layout.tsx";
 import Home from "./pages/Home.tsx";
 import Events from "./pages/Events.tsx";

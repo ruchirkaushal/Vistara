@@ -4,7 +4,7 @@ import { CATEGORIES } from "@vistara/shared";
 import { useApi } from "../api.ts";
 
 const Logo = () => (
-  <Link className="logo" to="/">VISTARA<span>See the game from the right seat</span></Link>
+  <Link className="logo" to="/"><img src="/favicon.svg" alt="" width="36" height="36" />VISTARA<span>See the game from the right seat</span></Link>
 );
 
 const TITLES: [RegExp, string][] = [

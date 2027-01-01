@@ -11,13 +11,16 @@
 import express from "express";
 import * as orders from "../lib/orders.ts";
 import { v } from "../lib/validate.ts";
-import { badRequest, notFound } from "../lib/errors.ts";
+import { notFound } from "../lib/errors.ts";
 import { rateLimit } from "../lib/rateLimit.ts";
 import { sendLater } from "../lib/mailer.ts";
 import { requireUser } from "../lib/auth.ts";
+import { parseBuyer, requireTerms, providerName } from "../lib/payments.ts";
+import paymentsRouter from "./payments.ts";
 import db from "../db/index.ts";
 
 const router = express.Router();
+router.use("/payments", paymentsRouter); // Razorpay: create, verify, webhook
 
 router.post("/holds", rateLimit({ name: "holds", windowMinutes: 10, max: 30 }), async (req, res) => {
   const b = req.body || {};
@@ -42,20 +45,16 @@ router.delete("/holds/:id", async (req, res) => {
 router.post("/orders", rateLimit({ name: "orders", windowMinutes: 10, max: 20 }), async (req, res) => {
   const b = req.body || {};
   // same checks and messages as the checkout form, in the same order
-  const buyer = {
-    firstName: v.firstName(b.firstName),
-    lastName: v.lastName(b.lastName),
-    email: v.email(b.email),
-    phone: v.phone(b.phone),
-    country: v.country(b.country),
-  };
+  const buyer = parseBuyer(b);
   const card = { number: v.card(b.card), exp: v.exp(b.exp), cvc: v.cvc(b.cvc) };
-  if (b.acceptTerms !== true) throw badRequest("Please accept the ticket terms", "terms");
+  requireTerms(b);
   v.notExpired(card.exp);
 
+  const before = await orders.getHold(b.holdId, { userId: req.user && req.user.id });
+  const replay = before?.status === "converted";
   const order = await orders.placeOrder({ holdId: b.holdId, buyer, card, coupon: b.coupon, userId: req.user && req.user.id });
-  sendLater(orders.receiptEmail(order));
-  res.status(201).json({ order: orders.publicOrder(order) });
+  if (!replay) sendLater(orders.receiptEmail(order)); // a retried click gets the same order, not a second email
+  res.status(201).json({ order: orders.publicOrder(order), ...(providerName() === "demo" ? { notice: "Demo payment: nothing is charged." } : {}) });
 });
 
 // order number + email must both match (like your track page)

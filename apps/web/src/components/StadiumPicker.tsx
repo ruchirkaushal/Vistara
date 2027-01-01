@@ -1,4 +1,5 @@
-// The photo of the football ground: point at a stand and click it.
+import type { KeyboardEvent } from "react";
+// The photo of the football ground: point at a stand and click it, or Tab to a stand and press Enter or Space.
 const STANDS: [string, string][] = [
   ["East", "945,249 951,268 957,288 961,307 964,327 965,348 966,368 965,388 964,409 961,429 957,448 951,468 945,487 837,448 841,435 844,422 847,409 849,395 850,382 850,368 850,354 849,341 847,327 844,314 841,301 837,288"],
   ["South-East", "942,495 934,514 925,532 915,549 904,565 892,581 879,596 865,610 851,623 835,634 819,645 803,655 786,664 740,566 750,561 760,554 770,547 779,539 788,530 797,521 805,511 812,500 819,489 825,478 830,466 835,453"],
@@ -10,12 +11,16 @@ const STANDS: [string, string][] = [
   ["North-East", "786,72 803,81 819,91 835,102 851,113 865,126 879,140 892,155 904,171 915,187 925,204 934,222 942,241 835,283 830,270 825,258 819,247 812,236 805,225 797,215 788,206 779,197 770,189 760,182 750,175 740,170"],
 ];
 
-export default function StadiumPicker({ picked, onPick }: { picked: string; onPick: (stand: string) => void }) {
+export default function StadiumPicker({ picked, onPick, image = "/images/still-football.jpg" }: { picked: string; onPick: (stand: string) => void; image?: string }) {
+  const key = (name: string) => (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(name); }
+  };
   return (
-    <svg className="stadium-pick" viewBox="0 0 1344 756">
-      <image href="/images/overview.jpg" width="1344" height="756" />
+    <svg className="stadium-pick" viewBox="0 0 1344 756" role="group" aria-label="Stadium map. Choose a stand.">
+      <image href={image} width="1344" height="756" />
       {STANDS.map(([name, points]) => (
-        <polygon key={name} points={points} className={picked === name ? "on" : ""} onClick={() => onPick(name)}>
+        <polygon key={name} points={points} className={picked === name ? "on" : ""} tabIndex={0} role="button"
+          aria-label={`${name} stand`} aria-pressed={picked === name} onClick={() => onPick(name)} onKeyDown={key(name)}>
           <title>{name}</title>
         </polygon>
       ))}

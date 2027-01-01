@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, API tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: API tests (PostgreSQL via pglite)
+        run: npm test
+        env:
+          DATABASE_URL: pglite://memory
+      - name: Build (same command as Vercel)
+        run: npm run build:vercel
+      - name: Validate vercel.json
+        run: node -e 'JSON.parse(require("fs").readFileSync("vercel.json","utf8"))'
+
+  e2e:
+    name: Booking click-through (best effort)
+    runs-on: ubuntu-latest
+    needs: verify
+    # The 3D venue pages need WebGL; software rendering on a runner can be too slow or fail.
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Start the app on a temporary SQLite database
+        run: |
+          export NODE_ENV=production DATABASE_URL= PORT=3000 APP_URL=http://localhost:3000 SQLITE_PATH="$RUNNER_TEMP/vistara.db"
+          nohup npm start > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/api/events >/dev/null && exit 0; sleep 2; done
+          cat "$RUNNER_TEMP/server.log"; exit 1
+      - name: Click through every sport
+        run: |
+          mkdir -p e2e-shots
+          node tools/e2e.mjs http://localhost:3000 e2e-shots
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Server log
+        if: always()
+        run: cat "$RUNNER_TEMP/server.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-screenshots
+          path: e2e-shots
+          if-no-files-found: ignore
+          retention-days: 7

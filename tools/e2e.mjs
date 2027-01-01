@@ -18,7 +18,7 @@ const clickText = async (text) => {
 
 const { events } = await (await fetch(base + "/api/events")).json();
 await page.goto(base, { waitUntil: "networkidle2" });
-await page.waitForSelector(".fixture");
+await page.waitForSelector(".evcard");
 await shot("home");
 
 for (const category of ["football", "cricket", "motorsport"]) {
@@ -36,9 +36,9 @@ for (const category of ["football", "cricket", "motorsport"]) {
   console.log(category, "3D pick:", picked || "NOTHING");
   if (!picked) { problems.push(category + ": 3D seat did not reach the basket"); continue; }
 
-  await clickText("Hold seats and pay");
-  await page.waitForSelector("#firstName", { timeout: 20000 });
-  for (const [id, value] of Object.entries({ firstName: "Asha", lastName: "Rao", email: "asha@example.com", phone: "9876543210", card: "4242424242424242", exp: "12/39", cvc: "123" })) {
+  await clickText("and pay");
+  await page.waitForSelector("#fullName", { timeout: 20000 });
+  for (const [id, value] of Object.entries({ fullName: "Asha Rao", email: "asha@example.com", phone: "9876543210", card: "4242424242424242", exp: "12/39", cvc: "123" })) {
     await page.type("#" + id, value);
   }
   await page.click("#terms");
@@ -52,7 +52,7 @@ for (const category of ["football", "cricket", "motorsport"]) {
   await page.goto(`${base}/events/${event.id}`, { waitUntil: "networkidle2" });
   await shot(category + "-event");
   await page.goto(`${base}/events/${event.id}/seats/${sections[0].code}`, { waitUntil: "networkidle2" });
-  await page.click(".seat:not([disabled])");
+  await page.click("button.seat.free");
   await page.waitForSelector(".booking .line");
   console.log(category, "seat list pick ok");
 }

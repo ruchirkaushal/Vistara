@@ -4,6 +4,7 @@ import config from "../config.ts";
 import db from "../db/index.ts";
 import * as catalog from "./catalog.ts";
 import * as payments from "./payments.ts";
+import { sendLater, receiptHtml, refundHtml } from "./mailer.ts";
 import { publish } from "./live.ts";
 import { newId, orderNumber, ticketCode } from "./ids.ts";
 import { badRequest, notFound, conflict, ApiError } from "./errors.ts";
@@ -95,14 +96,20 @@ export async function releaseHold(id: string) {
   if (released) publish(h.event_id, h.section_code, JSON.parse(h.seats_json).map((s: any) => s.label), "free");
 }
 
-export async function placeOrder({ holdId, buyer, card, coupon, userId }: any): Promise<Order> {
+export async function placeOrder({ holdId, buyer, card, coupon, userId, paid }: any): Promise<Order> {
   const hold = await getHold(holdId, { userId, coupon });
   if (!hold) throw notFound("Your seat hold was not found. Please pick your seats again.");
   const expiredText = "Your time ran out and the seats were released. Please pick again.";
-  if (hold.status === "converted") throw conflict("This hold is already paid for.", "already_paid");
+  if (hold.status === "converted") {
+    // double click / retry: hand back the order that was already placed for this hold (same buyer email only)
+    const prior = await db.get("SELECT order_no, email FROM orders WHERE hold_id = ?", [hold.id]);
+    if (prior && prior.email === buyer.email && !paid) return (await getOrder(prior.order_no))!;
+    throw conflict("This hold is already paid for.", "already_paid");
+  }
   if (hold.status !== "active") throw conflict(expiredText, "hold_expired");
 
-  const payment = await payments.charge({ amount: hold.total, currency: "INR", card });
+  // `paid` = a payment already captured by the provider (Razorpay); otherwise the demo provider takes it now
+  const payment = paid || (await payments.charge({ amount: hold.total, currency: "INR", card }));
   const id = newId();
   let orderNo = "";
   const now = Date.now();
@@ -171,7 +178,18 @@ export async function refundOrder(orderNo: string) {
     await t.run("DELETE FROM seat_locks WHERE order_id = ?", [o.id]);
   });
   publish(o.event_id, o.section_code, seats.map((s: any) => s.seat_label), "free");
-  return getOrder(orderNo);
+  const done = (await getOrder(orderNo))!;
+  sendLater(refundEmail(done));
+  return done;
+}
+
+export function refundEmail(order: Order) {
+  return {
+    to: order.email,
+    subject: `Refund for VISTARA order ${order.orderNo}`,
+    text: `Hi ${order.name},\n\nWe refunded order ${order.orderNo} (${order.event.title}).\nAmount: ${rupees(order.total)}\n\nThe money goes back to your original payment method. Banks usually take 5 to 7 working days.`,
+    html: refundHtml({ name: order.name, orderNo: order.orderNo, total: rupees(order.total), eventTitle: order.event.title }),
+  };
 }
 
 export function receiptEmail(order: Order) {
@@ -180,6 +198,8 @@ export function receiptEmail(order: Order) {
     subject: `Your VISTARA order ${order.orderNo}`,
     text: `Hi ${order.name},\n\nYour seats are booked.\n\n${order.event.title}\n${order.event.competition}\n${order.event.when} · ${order.event.venue}, ${order.event.city}\n\n` +
       `${order.section.name}\n${order.tickets.map((t) => `${seatText(t.seat)}: ${t.code}`).join("\n")}\n\nEntrance: ${order.event.entrance}\nPaid: ${rupees(order.total)}\n\n` +
-      `Order number: ${order.orderNo}\nYour tickets with QR codes: ${config.appUrl}/find-order`,
+      `Order number: ${order.orderNo}\nYour tickets with QR codes: ${config.appUrl}/order/${order.orderNo}`,
+    html: receiptHtml({ name: order.name, orderNo: order.orderNo, total: rupees(order.total), event: order.event, section: order.section,
+      seats: order.tickets.map((t) => seatText(t.seat)) }),
   };
 }

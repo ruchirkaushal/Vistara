@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { rupees, seatText } from "@vistara/shared";
 import { api } from "./api.ts";
+import PayBar from "./components/PayBar.tsx";
 
 export type Pick = { label: string; price: number };
 export type Basket = { section: string; seats: Pick[] };
@@ -62,11 +63,13 @@ export function useLiveSeats(eventId: string, onChange: (m: { section: string; s
   }, [eventId]);
 }
 
-export function Summary({ eventId, basket, onRemove, onTaken }: { eventId: string; basket: Basket; onRemove: (s: Pick) => void; onTaken?: () => void }) {
+// Holding the chosen seats: shared by the panel, the phone bar and the 3D page bar.
+export function useHold(eventId: string, basket: Basket, onTaken?: () => void) {
   const go = useNavigate();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const total = basket.seats.reduce((a, s) => a + s.price, 0);
+  const n = basket.seats.length;
   const hold = async () => {
     setBusy(true);
     setError("");
@@ -79,19 +82,38 @@ export function Summary({ eventId, basket, onRemove, onTaken }: { eventId: strin
       onTaken?.();
     }
   };
+  const label = busy ? "Holding seats…" : n ? `Hold ${n} ${n === 1 ? "seat" : "seats"} and pay ${rupees(total)}` : "Pick a seat to continue";
+  return { hold, busy, error, total, n, label };
+}
+
+// bar=true: on phones a fixed bar carries the total and the button, the panel keeps the list.
+// bar=false: the page draws its own bar (3D view), so the panel is only the list.
+export function Summary({ eventId, basket, onRemove, onTaken, bar = true }: { eventId: string; basket: Basket; onRemove: (s: Pick) => void; onTaken?: () => void; bar?: boolean }) {
+  const { hold, busy, error, total, n, label } = useHold(eventId, basket, onTaken);
+  useEffect(() => {
+    if (!bar) return;
+    document.body.classList.add("has-paybar");
+    return () => document.body.classList.remove("has-paybar");
+  }, [bar]);
   return (
-    <div className="panel">
-      <h3>Your seats</h3>
-      {!basket.seats.length && <p className="hint">Pick up to {MAX_SEATS} seats from one block.</p>}
-      {basket.seats.map((s) => (
-        <div className="line" key={s.label}>
-          <span>Block {basket.section}, {seatText(s.label)}</span>
-          <b>{rupees(s.price)}<button aria-label="Remove seat" onClick={() => onRemove(s)}>✕</button></b>
-        </div>
-      ))}
-      {basket.seats.length > 0 && <p><b>{rupees(total)}</b> <span className="hint">plus booking fee</span></p>}
-      <button className="btn btn-gold" disabled={!basket.seats.length || busy} onClick={hold}>{busy ? "Holding…" : "Hold seats and pay"}</button>
-      {error && <p className="error">{error}</p>}
-    </div>
+    <>
+      <div className="panel">
+        <h3>Your seats</h3>
+        {!n && <p className="hint">Pick up to {MAX_SEATS} seats from one block.</p>}
+        {basket.seats.map((s) => (
+          <div className="line" key={s.label}>
+            <span>Block {basket.section}, {seatText(s.label)}</span>
+            <b>{rupees(s.price)}<button type="button" className="rm" aria-label={`Remove seat ${seatText(s.label)}, block ${basket.section}`} onClick={() => onRemove(s)}>✕</button></b>
+          </div>
+        ))}
+        {n > 0 && <p><b>{rupees(total)}</b> <span className="hint">plus booking fee</span></p>}
+        {n >= MAX_SEATS && <p className="hint" role="status">{MAX_SEATS} seats is the most for one order.</p>}
+        {bar
+          ? <button className="btn btn-gold desk-only" disabled={!n || busy} onClick={hold}>{busy ? "Holding…" : n ? `Hold ${n} ${n === 1 ? "seat" : "seats"} and pay` : "Hold seats and pay"}</button>
+          : null}
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>
+      {bar && <PayBar className="mobile-only" count={n} total={rupees(total)} label={label} busy={busy} disabled={!n} onClick={hold} />}
+    </>
   );
 }

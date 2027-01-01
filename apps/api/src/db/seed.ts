@@ -32,7 +32,8 @@ function comingSaturday(now: number) {
 
 export const seatCount = (rows: { s: number[][] }[]) => rows.reduce((a, r) => a + r.s.reduce((b, [f, t]) => b + t - f + 1, 0), 0);
 
-export async function seed(db: any, { now = Date.now(), soldSeats = true } = {}) {
+// demoEvents: also add the sample events (leave false in production: the organiser creates real ones).
+export async function seed(db: any, { now = Date.now(), soldSeats = true, demoEvents = true } = {}) {
   await db.tx(async (t: any) => {
     for (const v of VENUES) {
       await t.run("INSERT INTO venues (id, name, city, entrance, viewer) VALUES (?,?,?,?,?) ON CONFLICT DO NOTHING",
@@ -47,6 +48,7 @@ export async function seed(db: any, { now = Date.now(), soldSeats = true } = {})
           [v.id, s.code, s.name, s.group, seatCount(s.rows), Math.min(...prices), Math.max(...prices), i, JSON.stringify(s.rows)]);
       }
     }
+    if (!demoEvents) return;
     const saturday = comingSaturday(now);
     for (const [category, venue, competition, title, subtitle, day, time, factor, sold] of EVENTS) {
       const [h, m] = time.split(":").map(Number);
@@ -62,8 +64,11 @@ export async function seed(db: any, { now = Date.now(), soldSeats = true } = {})
 }
 
 export async function seedIfEmpty(db: any) {
-  const row = await db.get("SELECT COUNT(*) AS n FROM venues");
-  if (Number(row.n) > 0) return false;
-  await seed(db, { soldSeats: config.seedSoldSeats });
+  const venues = Number((await db.get("SELECT COUNT(*) AS n FROM venues")).n);
+  const sections = Number((await db.get("SELECT COUNT(*) AS n FROM sections")).n);
+  if (venues > 0 && sections > 0) return false;
+  // Venues and seat maps are reference data and safe to (re)insert: every insert skips rows that exist.
+  // Sample events only go into a completely empty database, and never in production unless SEED_DEMO_EVENTS=true.
+  await seed(db, { soldSeats: config.seedSoldSeats && config.demoData, demoEvents: venues === 0 && config.seedDemoEvents });
   return true;
 }

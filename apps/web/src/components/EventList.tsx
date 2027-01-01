@@ -1,24 +1,44 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { rupees, type EventSummary } from "@vistara/shared";
+import { Skeleton } from "./States.tsx";
+import { stillFor } from "./venueStill.ts";
 
-export default function EventList({ events }: { events?: EventSummary[] }) {
-  if (!events) return <p>Loading events…</p>;
-  if (!events.length) return <p>No events match. Try another city or search.</p>;
+const SPORT: Record<string, string> = { football: "Football", cricket: "Cricket", motorsport: "F4 racing", concert: "Concert" };
+
+export function EventCard({ e, next }: { e: EventSummary; next?: boolean }) {
+  const still = stillFor(e.category);
   return (
-    <div className="fixtures">
-      {events.map((e) => (
-        <div className="fixture" key={e.id}>
-          <div className="fixture-info">
-            <h3>{e.title}</h3>
-            <p>{e.competition}{e.subtitle ? ` · ${e.subtitle}` : ""}</p>
-            <p>{e.when} · {e.venue}, {e.city}</p>
-          </div>
-          <div className="fixture-buy">
-            <span>from <b>{rupees(e.fromPrice)}</b></span>
-            <Link className="btn btn-gold btn-small" to={`/events/${e.id}`}>Book tickets</Link>
-          </div>
-        </div>
+    <Link className={"evcard" + (next ? " next" : "")} to={`/events/${e.id}`}>
+      <img className="evcard-img" src={still.src} alt="" loading="lazy" width="430" height="285" />
+      <span className="evcard-body">
+        <span className="evcard-sport">{SPORT[e.category] ?? e.category}{e.competition ? ` · ${e.competition}` : ""}</span>
+        <span className="evcard-title">{e.title}</span>
+        <span className="evcard-meta">{e.when}</span>
+        <span className="evcard-meta">{e.venue}, {e.city}</span>
+        <span className="evcard-foot">
+          <span className="evcard-price">{e.onSale ? <>from <b>{rupees(e.fromPrice)}</b></> : "Not on sale"}</span>
+          <span className="evcard-go">Pick seats <span aria-hidden="true">→</span></span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+export function EventListSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="evgrid" aria-busy="true">
+      <span className="sr-only" role="status">Loading events…</span>
+      {Array.from({ length: count }, (_, i) => (
+        <div className="evcard skeleton" key={i}><span className="skel evcard-img" /><span className="evcard-body"><Skeleton lines={3} label="Loading event" /></span></div>
       ))}
     </div>
   );
+}
+
+// events undefined = still loading. `empty` is what to show when the list is empty.
+export default function EventList({ events, empty }: { events?: EventSummary[]; empty?: ReactNode }) {
+  if (!events) return <EventListSkeleton />;
+  if (!events.length) return <>{empty ?? <p className="hint">No events match.</p>}</>;
+  return <div className="evgrid">{events.map((e) => <EventCard key={e.id} e={e} />)}</div>;
 }

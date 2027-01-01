@@ -6,6 +6,9 @@ import type { EventSummary, SectionSummary, SeatMap, Seat } from "@vistara/share
 const when = (ms: number) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: config.timeZone, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
 
+// Share of seats that count as "sold elsewhere". Always 0 in production unless DEMO_DATA=true.
+const presoldPct = (e: any) => (config.demoData ? Number(e.presold_pct) || 0 : 0);
+
 const EVENT_SELECT = `
   SELECT e.*, v.name AS venue_name, v.city, v.entrance, v.viewer,
          (SELECT MIN(s.min_price) FROM sections s WHERE s.venue_id = e.venue_id) AS base_min
@@ -24,18 +27,20 @@ function eventJson(r: any): EventSummary {
   };
 }
 
-export async function eventRow(id: string) {
-  return db.get(`${EVENT_SELECT} WHERE e.id = ?`, [String(id || "")]);
+// Drafts are invisible to the public; the organiser API passes { draft: true } to see them.
+export async function eventRow(id: string, { draft = false } = {}) {
+  return db.get(`${EVENT_SELECT} WHERE e.id = ?${draft ? "" : " AND e.status <> 'draft'"}`, [String(id || "")]);
 }
 
-export async function getEvent(id: string) {
-  const r = await eventRow(id);
+export async function getEvent(id: string, opts: { draft?: boolean } = {}) {
+  const r = await eventRow(id, opts);
   return r ? eventJson(r) : null;
 }
 
 export async function listEvents({ category, city, q, maxPrice, includePast }: any = {}) {
   const where: string[] = [];
   const params: unknown[] = [];
+  where.push("e.status <> 'draft'");
   if (!includePast) (where.push("e.starts_at > ?", "e.status = 'on_sale'"), params.push(Date.now()));
   if (category) (where.push("e.category = ?"), params.push(String(category)));
   if (city) (where.push("v.city = ?"), params.push(String(city)));
@@ -85,7 +90,7 @@ export async function listSections(eventId: string): Promise<SectionSummary[] | 
   return rows.map((s: any) => {
     const seats = Number(s.seats);
     // the presold share is an estimate here; the seat map below is exact
-    const free = Math.max(0, Math.round(seats * (1 - Number(e.presold_pct) / 100)) - (locked.get(s.code) || 0));
+    const free = Math.max(0, Math.round(seats * (1 - presoldPct(e) / 100)) - (locked.get(s.code) || 0));
     return { code: s.code, name: s.name, group: s.grp, seats, free,
       minPrice: scale(Number(s.min_price), Number(e.price_factor)), maxPrice: scale(Number(s.max_price), Number(e.price_factor)) };
   });
@@ -108,7 +113,7 @@ export async function seatMap(eventId: string, code: string, { holdId }: { holdI
         const lock = locks.get(label);
         let status: Seat["status"] = "free";
         if (lock) status = lock.order_id ? "sold" : holdId && lock.hold_id === holdId ? "yours" : "held";
-        else if (presold(e.id, s.code, label, Number(e.presold_pct))) status = "sold";
+        else if (presold(e.id, s.code, label, presoldPct(e))) status = "sold";
         if (status === "free") free++;
         return { label, row: r.label, number, price, status };
       }),
@@ -144,7 +149,7 @@ export async function venueState(eventId: string) {
       prices[s.code][r.label] = scale(r.price, Number(e.price_factor));
       for (const n of r.numbers) {
         const label = `${r.label}-${n}`;
-        if (locked.has(`${s.code}|${label}`) || presold(e.id, s.code, label, Number(e.presold_pct))) (taken[s.code] ||= []).push(label);
+        if (locked.has(`${s.code}|${label}`) || presold(e.id, s.code, label, presoldPct(e))) (taken[s.code] ||= []).push(label);
       }
     }
   }

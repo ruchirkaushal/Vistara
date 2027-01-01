@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /checkout
+Disallow: /account
+Disallow: /order
+Disallow: /find-order
+Disallow: /login
+Disallow: /reset
+
+# Sitemap: needs an absolute URL. Once the domain is known, uncomment and edit (see docs/seo.md):
+# Sitemap: https://YOUR-DOMAIN/sitemap.xml

@@ -2,11 +2,44 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>VISTARA · See the game from the right seat</title>
+  <meta name="description" content="Book football, cricket and motorsport seats and see the view from your exact seat in 3D before you pay.">
+  <meta name="theme-color" content="#0D2A20">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- No canonical/og:url: the domain is not fixed yet (see docs/seo.md). og:image is relative; some scrapers need an absolute URL once a domain exists. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="VISTARA">
+  <meta property="og:title" content="VISTARA · See the game from the right seat">
+  <meta property="og:description" content="Book football, cricket and motorsport seats and see the view from your exact seat in 3D before you pay.">
+  <meta property="og:image" content="/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VISTARA: aerial view of a stadium with the tagline See the game from the right seat">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VISTARA · See the game from the right seat">
+  <meta name="twitter:description" content="Book football, cricket and motorsport seats and see the view from your exact seat in 3D before you pay.">
+  <meta name="twitter:image" content="/og-image.jpg">
 </head>
 <body>
   <div id="root"></div>
+  <noscript>
+    <main style="font-family:system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;color:#0D2A20">
+      <h1>VISTARA</h1>
+      <p>Book football, cricket and motorsport seats and see the view from your exact seat in 3D before you pay.</p>
+      <p>VISTARA needs JavaScript to show seat maps and the 3D view. Please turn it on, or browse the <a href="/events">upcoming events</a>.</p>
+      <ul>
+        <li><a href="/events">All events</a></li>
+        <li><a href="/find-order">Find my order</a></li>
+      </ul>
+    </main>
+  </noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

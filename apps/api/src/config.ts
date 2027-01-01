@@ -22,18 +22,26 @@ const list = (value) =>
 const port = Number(env.PORT || 3000);
 // On Vercel the bundled code lives elsewhere, so data files are found from the project root.
 const onVercel = Boolean(env.VERCEL);
+const isProd = env.NODE_ENV === "production";
 const vercelUrl = env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL;
 
 export default {
   port,
   onVercel,
   apiRoot: onVercel ? path.join(process.cwd(), "apps", "api") : path.join(import.meta.dirname, ".."),
-  isProd: env.NODE_ENV === "production",
+  isProd,
+  version: env.APP_VERSION || (env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || env.npm_package_version || "dev",
+  // how many proxies sit in front of the app (Vercel: 1). Use 0 when the app faces the internet directly.
+  trustProxy: env.TRUST_PROXY === undefined ? 1 : Number.isNaN(Number(env.TRUST_PROXY)) ? false : Number(env.TRUST_PROXY),
 
   // Database: PostgreSQL when DATABASE_URL is set, otherwise a SQLite file (zero setup).
   databaseUrl: env.DATABASE_URL || "",
   sqlitePath: env.SQLITE_PATH || path.join(import.meta.dirname, "..", "data", "vistara.db"),
   seedSoldSeats: env.SEED_SOLD_SEATS !== "false", // show a believable share of seats as already sold
+  // Demo data: fake "sold elsewhere" seats and the sample events. On for local development, off in
+  // production unless you ask for it (DEMO_DATA=true / SEED_DEMO_EVENTS=true).
+  demoData: !isProd || env.DEMO_DATA === "true",
+  seedDemoEvents: env.SEED_DEMO_EVENTS === "true" || (!isProd && env.SEED_DEMO_EVENTS !== "false"),
 
   // Booking rules
   bookingFee: Number(env.BOOKING_FEE || 150), // rupees per seat

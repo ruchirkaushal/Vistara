@@ -14,6 +14,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import config from "../config.ts";
 import { seedIfEmpty } from "./seed.ts";
+import { migrate } from "./migrate.ts";
 
 const require = createRequire(import.meta.url); // database drivers load only when used
 
@@ -163,13 +164,12 @@ const db: any = config.databaseUrl.startsWith("pglite:")
     ? createPostgres()
     : createSqlite();
 
-// create the tables (safe to run every start) and add the starting data once
+// bring the tables up to date with the numbered files in db/migrations (safe to run every start) and add the starting data once
 let readyPromise = null;
 db.ready = () => {
   if (!readyPromise) {
     readyPromise = (async () => {
-      const schema = fs.readFileSync(path.join(config.apiRoot, "src", "db", "schema.sql"), "utf8");
-      await db.exec(schema);
+      await migrate(db);
       await seedIfEmpty(db);
     })().catch((err) => {
       readyPromise = null; // try again on the next request
