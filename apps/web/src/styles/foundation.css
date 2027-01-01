@@ -127,3 +127,9 @@ dialog.confirm .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-con
 .logo img { grid-row: 1 / span 2; width: 36px; height: 36px; margin: 0 !important; }
 .logo span { grid-column: 2; }
 .evcard-img, .tile img { object-position: 50% 15%; }
+
+/* covers are 3:2: every card and tile uses the same ratio so the photos are never cropped oddly */
+.evcard-img, .evcard.next .evcard-img, .evcard.skeleton .evcard-img { aspect-ratio: 3 / 2; object-position: 50% 30%; }
+.evcard.next .evcard-img { width: 42%; min-height: 0; height: auto; align-self: flex-start; }
+@media (max-width: 640px) { .evcard.next .evcard-img { width: 100%; aspect-ratio: 3 / 2; } }
+.sport-tile { aspect-ratio: 3 / 2; min-height: 0; position: relative; background-size: cover; background-position: 50% 30%; }
