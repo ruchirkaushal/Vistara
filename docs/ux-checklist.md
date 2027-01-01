@@ -10,7 +10,7 @@ Status values: Open, Fixed, Skipped (agreed). Severity: **C** critical (blocks o
 | Sideways page scroll at 375px | none on any route (good) |
 | `:focus-visible` styles in the CSS | **0 matches in 10 files**, keyboard users cannot see where they are |
 | `prefers-reduced-motion` | **0 matches** |
-| Muted text #7A897F (common.css:204) | **3.2:1 on mist, fails 4.5:1** |
+| Taken-seat text #CFD6D1 on #5B6A62 (app.css) | **3.85:1, fails 4.5:1** (correction: an earlier draft blamed #7A897F, which is only used on the dark footer at 5.0:1 and passes) |
 | Touch targets | header buttons, Apply, Release seats, Cancel, links about 32–36px; seats 30×28px |
 | Skip link, landmarks, per-route page titles | none |
 | Loading states | plain text "Loading…" everywhere, no skeletons |
@@ -19,7 +19,7 @@ Status values: Open, Fixed, Skipped (agreed). Severity: **C** critical (blocks o
 
 | # | Page (route) | Problems by severity | Status |
 |---|---|---|---|
-| 1 | **Header, footer, navigation, city picker, search** (all routes) | **C** No visible keyboard focus anywhere. **C** Header is about 260px tall on a phone before any content: logo, city select, search, two buttons, then a nav that wraps ("Find my order" alone on a second row). **H** No menu pattern for phones; My bookings / Log in buttons under 44px. **H** Muted text fails contrast. **M** City choice is a bare `<select>` that does not say it filters events and is not reflected anywhere else. **M** Search has no clear button and no label (placeholder only). **M** Footer has only three links, no help or contact line. **L** No skip link. | Open |
+| 1 | **Header, footer, navigation, city picker, search** (all routes) | **C** No visible keyboard focus anywhere. **C** Header is about 260px tall on a phone before any content: logo, city select, search, two buttons, then a nav that wraps ("Find my order" alone on a second row). **H** No menu pattern for phones; My bookings / Log in buttons under 44px. **M** City choice is a bare `<select>` that does not say it filters events and is not reflected anywhere else. **M** Search has no clear button and no label (placeholder only). **M** Footer has only three links, no help or contact line. **L** No skip link. | Open |
 | 2 | **Home** `/` | **H** First screen has a headline but no button: the one call to action is missing. **H** No still 3D seat view to show what the product is. **H** No "how it works" (3 steps). **M** Category tiles read as dead text blocks; the greyed "Concerts coming soon" tile looks clickable. **M** "Coming up" shows one event card, and the whole list repeats a gold button per card. **L** Hero sub-line is small on phones. | Open |
 | 3 | **Events** `/events` | **H** On phones the filter chips sit beside the "Events" heading and wrap into it. **H** No-results state is one line with no action ("Clear filters"). **M** No sort or date filter. **M** A gold "Book tickets" button on every card means many primary buttons per screen. **M** "from ₹6,200" is tiny. **M** Loading state is blank. | Open |
 | 4 | **Event** `/events/:id` | **H** Stadium picker (SVG polygons) is mouse-only: no keyboard, no roles, no labels except a hover `<title>`. **H** No sort of blocks by price or best view. **M** The four step pills wrap to three lines each on phones. **M** All blocks in a stand show the same price so choosing has no basis. **M** Two ways in (3D button and picker) with equal weight. **L** No error state if the event is missing. | Open |

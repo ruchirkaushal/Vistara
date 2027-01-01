@@ -30,7 +30,8 @@ Measured contrast (WCAG ratio):
 | white on wine | 10.1 | pass |
 | gold on wine | 5.7 | pass |
 | ink-2 #4B5B53 on mist | 6.3 | pass |
-| **#7A897F on mist / white** | **3.2 / 3.7** | **fail: used for muted text in common.css:204. Replace with `--ink-2`.** |
+| #7A897F on #06170F (footer) | 5.0 | pass; never use it on light backgrounds (3.2:1 on mist) |
+| **#CFD6D1 on #5B6A62 (taken seats)** | **3.85** | **fail: taken-seat label colour must change** |
 | **gold on mist** | **1.6** | **never use gold as text or icon on light backgrounds** |
 
 Gold is a fill, never a text colour on light. Error and success are never shown by colour alone (always an icon or words as well).

@@ -7,6 +7,10 @@ import "./styles/event.css";
 import "./styles/seats.css";
 import "./styles/checkout.css";
 import "./styles/app.css";
+import "./styles/browse.css";
+import "./styles/venue.css";
+import "./styles/account.css";
+import "./styles/foundation.css";
 import Layout from "./components/Layout.tsx";
 import Home from "./pages/Home.tsx";
 import Events from "./pages/Events.tsx";
@@ -20,6 +24,7 @@ import Account from "./pages/Account.tsx";
 import Login from "./pages/Login.tsx";
 import Reset from "./pages/Reset.tsx";
 import Admin from "./pages/Admin.tsx";
+import NotFound from "./pages/NotFound.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -39,7 +44,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/login" element={<Login />} />
           <Route path="/reset" element={<Reset />} />
           <Route path="/admin" element={<Admin />} />
-          <Route path="*" element={<div className="section shell"><h1>Page not found</h1></div>} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </BrowserRouter>
