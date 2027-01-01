@@ -9,16 +9,18 @@ export type Basket = { section: string; seats: Pick[] };
 export const MAX_SEATS = 10;
 
 export function useBasket(initial = "") {
-  const [basket, setBasket] = useState<Basket>({ section: initial, seats: [] });
-  // one order holds seats from one block; picking in another block starts again
+  // Seats are kept per block, because a hold is for one block. `basket` is the block touched last.
+  const [st, setSt] = useState<{ current: string; by: Record<string, Pick[]> }>({ current: initial, by: {} });
+  const basket: Basket = { section: st.current, seats: st.by[st.current] ?? [] };
   const toggle = (section: string, seat: Pick) =>
-    setBasket((b) => {
-      if (b.section !== section) return { section, seats: [seat] };
-      if (b.seats.some((s) => s.label === seat.label)) return { section, seats: b.seats.filter((s) => s.label !== seat.label) };
-      return b.seats.length >= MAX_SEATS ? b : { section, seats: [...b.seats, seat] };
+    setSt((s) => {
+      const cur = s.by[section] ?? [];
+      const next = cur.some((x) => x.label === seat.label) ? cur.filter((x) => x.label !== seat.label) : cur.length >= MAX_SEATS ? cur : [...cur, seat];
+      return { current: section, by: { ...s.by, [section]: next } };
     });
-  const drop = (labels: string[]) => setBasket((b) => ({ ...b, seats: b.seats.filter((s) => !labels.includes(s.label)) }));
-  return { basket, toggle, drop };
+  const drop = (labels: string[], section = st.current) =>
+    setSt((s) => ({ ...s, by: { ...s.by, [section]: (s.by[section] ?? []).filter((x) => !labels.includes(x.label)) } }));
+  return { basket, toggle, drop, by: st.by };
 }
 
 // seats other people take or free while this page is open

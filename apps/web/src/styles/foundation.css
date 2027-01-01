@@ -270,3 +270,31 @@ a.sport-tile:focus-visible { outline-offset: 4px; }
 .termsdlg-scroll li::before { content: attr(value) "."; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
 @media (max-width: 599px) { .termsdlg-box { padding: 24px 4px 16px 18px; } }
 
+
+/* Seat list under the 3D view */
+.picker { display: grid; gap: 16px; }
+.blocksbox { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 20px; }
+.blocksbox-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.blocksbox-head h3 { margin: 0; font-size: 1.1rem; }
+.blkgroup h4 { margin: 14px 0 8px; font-size: 1rem; font-weight: 600; color: var(--ink-2); }
+.blkchips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.blkchip { width: 100%; min-height: 44px; border: 1px solid #CFD6CB; border-radius: 10px; background: #fff; color: var(--ink); font: 500 1rem "Spline Sans", Arial, sans-serif; cursor: pointer; }
+.blkchip:hover { border-color: var(--ink); }
+.blkchip.on { background: #F5B93F; border-color: #C98F14; font-weight: 700; }
+.blkchip.has { background: #15803D; border-color: #0B4A22; color: #fff; font-weight: 700; }
+.blkchip.soldout { color: #6B7770; background: #F1F3EE; text-decoration: line-through; }
+.blkchip:focus-visible { outline: 3px solid #0D2A20; outline-offset: 2px; }
+.blockseats-h { margin: 0; font-size: 1.2rem; }
+.seat.seen { outline: 3px solid #F5B93F; outline-offset: 1px; position: relative; z-index: 1; }
+.pick-h + .picker, .picker .hint { margin-top: 0; }
+.picker { grid-template-columns: minmax(0, 1fr); }
+.picker > * { min-width: 0; }
+.blockseats { overflow: hidden; }
+.blkgroup .blockseats { margin-top: 14px; background: #F6F8F3; border: 1px solid #CFD6CB; box-shadow: none; }
+.blockseats .seat-top { align-items: center; }
+.blockfoot { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 14px -16px -16px; padding: 14px 16px; background: #0D2A20; color: #EEF1EB; border-radius: 0 0 14px 14px; }
+.blockfoot-sum { display: grid; gap: 2px; }
+.blockfoot-sum b { font: 700 1.1rem "Archivo", Arial, sans-serif; }
+.blockfoot .hint { color: #C9D4CC; margin: 0; }
+.blockfoot .err { color: #FFB4A8; }
+.blockfoot .btn { min-width: 200px; }

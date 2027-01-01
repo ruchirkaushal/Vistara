@@ -3,7 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { rupees, type EventSummary, type SectionSummary } from "@vistara/shared";
 import { useApi } from "../api.ts";
 import Steps from "../components/Steps.tsx";
-import VenueStage from "../components/VenueStage.tsx";
+import VenueStage, { type SeatRef } from "../components/VenueStage.tsx";
+import SeatPicker from "../components/SeatPicker.tsx";
 import { useBasket } from "../booking.tsx";
 import { EmptyState, ErrorState, Skeleton } from "../components/States.tsx";
 
@@ -11,8 +12,9 @@ export default function Event() {
   const { id } = useParams();
   const event = useApi<{ event: EventSummary }>(`/events/${id}`);
   const secs = useApi<{ sections: SectionSummary[] }>(`/events/${id}/sections`);
-  const [group, setGroup] = useState("");
-  const [sort, setSort] = useState<"price" | "view">("price");
+  const [open, setOpen] = useState<string[]>([]);
+  const [seen, setSeen] = useState<{ section: string; label: string } | null>(null);
+  const [focus, setFocus] = useState<SeatRef | null>(null);
   const e = event.data?.event;
   const basketApi = useBasket();
 
@@ -20,10 +22,6 @@ export default function Event() {
   if (!e) return <div className="section shell" aria-busy="true"><Skeleton lines={4} height={28} label="Loading event" /><span className="skel" style={{ height: 260 }} /></div>;
 
   const sections = secs.data?.sections;
-  const groups = [...new Set(sections?.map((s) => s.group))];
-  const current = group || groups[0];
-  const blocks = (sections ?? []).filter((s) => s.group === current)
-    .sort((a, b) => sort === "price" ? a.minPrice - b.minPrice || a.code.localeCompare(b.code) : b.maxPrice - a.maxPrice || a.code.localeCompare(b.code));
 
   return (
     <>
@@ -43,37 +41,14 @@ export default function Event() {
           <>
             <Steps at={1} />
             <h2 className="pick-h">Pick your seat in 3D</h2>
-            <div className="venue-page embedded-wrap"><VenueStage event={e} id={e.id} embedded basketApi={basketApi} /></div>
+            <div className="venue-page embedded-wrap"><VenueStage event={e} id={e.id} embedded basketApi={basketApi} focus={focus} onFocus={(section, label) => { setSeen({ section, label }); setOpen((o) => (o.includes(section) ? o : [...o, section])); }} /></div>
             <h2 className="pick-h">Or choose from a list</h2>
             {secs.error ? <ErrorState title="We could not load the blocks" onRetry={secs.reload}>{secs.error}</ErrorState>
               : !sections ? <div className="blocks-skel" aria-busy="true"><span className="sr-only" role="status">Loading blocks…</span>{Array.from({ length: 6 }, (_, i) => <span key={i} className="skel" style={{ height: 84 }} />)}</div>
-              : !sections.length ? <EmptyState title="No blocks listed yet">Use the 3D view above instead.</EmptyState> : (
-                <>
-                  <div className="block-tools">
-                    <label className="area-pick">Area
-                      <select value={current} onChange={(ev) => setGroup(ev.target.value)}>
-                        {groups.map((g) => <option key={g} value={g}>{g}</option>)}
-                      </select>
-                    </label>
-                    <div role="group" aria-label="Sort blocks" className="chips seg">
-                      <button type="button" className={"chip" + (sort === "price" ? " on" : "")} aria-pressed={sort === "price"} onClick={() => setSort("price")}>Lowest price</button>
-                      <button type="button" className={"chip" + (sort === "view" ? " on" : "")} aria-pressed={sort === "view"} onClick={() => setSort("view")}>Best view</button>
-                    </div>
-                  </div>
-                  <p className="hint" role="status">{blocks.length} {blocks.length === 1 ? "block" : "blocks"} in {current}.{sort === "view" ? " Best view lists the highest-priced blocks first, which are usually the closest." : ""}</p>
-                  <ul className="blocks">
-                    {blocks.map((s) => (
-                      <li key={s.code}>
-                        <Link to={`/events/${e.id}/seats/${encodeURIComponent(s.code)}`} aria-label={`Block ${s.code}, ${rupees(s.minPrice)}${s.maxPrice > s.minPrice ? ` to ${rupees(s.maxPrice)}` : ""}, ${s.free ? `${s.free} seats free` : "sold out"}`}>
-                          <b>Block {s.code}</b>
-                          <span className="blk-price">{rupees(s.minPrice)}{s.maxPrice > s.minPrice ? ` – ${rupees(s.maxPrice)}` : ""}</span>
-                          <span className="hint">{s.free ? `${s.free} seats free` : "Sold out"}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
+              : !sections.length ? <EmptyState title="No blocks listed yet">Use the 3D view above instead.</EmptyState>
+              : <SeatPicker eventId={e.id} sections={sections} basketApi={basketApi} open={open} seen={seen}
+                  onToggle={(code) => setOpen((o) => (o.includes(code) ? o.filter((c) => c !== code) : [...o, code]))}
+                  onSeat={(section, label) => { setSeen({ section, label }); setFocus({ section, label, n: Date.now() }); }} />}
           </>
         )}
       </div>

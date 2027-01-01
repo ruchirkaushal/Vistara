@@ -7,7 +7,9 @@ import PayBar from "./PayBar.tsx";
 const WAIT_MS = 25000;
 
 // The 3D venue with its pay bar. `embedded` = shown inside the event page (taller, no "List view" link).
-export default function VenueStage({ event, id, embedded = false, basketApi }: { event: EventSummary; id: string; embedded?: boolean; basketApi: ReturnType<typeof useBasket> }) {
+export type SeatRef = { section: string; label: string; n: number };
+
+export default function VenueStage({ event, id, embedded = false, basketApi, focus, onFocus }: { event: EventSummary; id: string; embedded?: boolean; basketApi: ReturnType<typeof useBasket>; focus?: SeatRef | null; onFocus?: (section: string, label: string) => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false); // real full screen
@@ -15,7 +17,7 @@ export default function VenueStage({ event, id, embedded = false, basketApi }: {
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
   const nav = useNavigate();
-  const { basket, toggle, drop } = basketApi;
+  const { basket, toggle, drop, by } = basketApi;
   const hold = useHold(id, basket);
   const isFull = full || pseudo;
 
@@ -60,14 +62,25 @@ export default function VenueStage({ event, id, embedded = false, basketApi }: {
       if (e.data?.type === "vistara:ready") setStatus("ready");
       if (e.data?.type === "vistara:failed") setStatus("failed");
       if (e.data?.type === "vistara:pick") toggle(e.data.section, { label: e.data.label, price: e.data.price });
+      if (e.data?.type === "vistara:focus") onFocus?.(e.data.section, e.data.label);
     };
     addEventListener("message", onMessage);
     return () => removeEventListener("message", onMessage);
   });
   useLiveSeats(id, (m) => {
     frame.current?.contentWindow?.postMessage({ type: "vistara:seats", ...m }, location.origin);
-    if (m.state === "taken" && m.section === basket.section) drop(m.seats);
+    if (m.state === "taken") drop(m.seats, m.section);
   });
+  // seats picked anywhere are drawn green in the 3D view
+  useEffect(() => {
+    if (status !== "ready") return;
+    frame.current?.contentWindow?.postMessage({ type: "vistara:picked", groups: Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.map((x) => x.label)])) }, location.origin);
+  }, [status, by]);
+  // a seat chosen in the list: show the view from that seat
+  useEffect(() => {
+    if (status !== "ready" || !focus) return;
+    frame.current?.contentWindow?.postMessage({ type: "vistara:focus", section: focus.section, label: focus.label }, location.origin);
+  }, [status, focus]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
   const backLabel = `Back to ${event.title}`;

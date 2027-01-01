@@ -89,8 +89,8 @@ a.evcard:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,42,
 .srow-head span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .seat-scroll .seat { flex: none; width: 44px; height: 44px; padding: 0; border: 4px solid transparent; background-clip: padding-box; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .seat.free { background-color: #BFD2C4; color: var(--ink); }
-.seat.picked { background-color: var(--gold); color: var(--ink); font-weight: 800; }
-.seat-scroll .seat.picked { box-shadow: inset 0 0 0 2px var(--ink); }
+.seat.picked { background-color: #15803D; color: #fff; font-weight: 800; }
+.seat-scroll .seat.picked { box-shadow: inset 0 0 0 2px #0B4A22; }
 .seat.taken, .seat:disabled { background-color: #4B5B53; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.14) 0 3px, transparent 3px 7px); color: #fff; cursor: not-allowed; }
 .seat:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; z-index: 3; position: relative; }
 .seat-scroll:focus-visible { outline: 3px solid var(--ink); }

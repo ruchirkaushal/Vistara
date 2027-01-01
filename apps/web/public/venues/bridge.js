@@ -51,7 +51,53 @@ button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{ou
     if (window.READY && S && !told) { told = true; clearInterval(poll); tell("vistara:ready"); }
   }, 250);
   load.catch(() => tell("vistara:failed"));
+  // --- seats the visitor has picked in the list or the 3D view are drawn green, and the list can move the camera ---
+  let H = null, glow = null, beam = null, beamGeo = null, ringGeo = null, armed = false, pending = null;
+  const lit = new Map(); // seat index -> glowing copy of the seat
+  addEventListener("pointerdown", () => { armed = true; }, true);
+  addEventListener("keydown", () => { armed = true; }, true);
+  const paint = (i, on) => {
+    const c = H.chunks.find((k) => i >= k.start && i < k.start + k.count);
+    if (!c || !c.lo.instanceColor) return;
+    c.lo.setColorAt(i - c.start, new H.THREE.Color().setRGB(0.08, 0.85, 0.3));
+    if (!on) c.lo.setColorAt(i - c.start, new H.THREE.Color().setHex(S.col[i]));
+    c.lo.instanceColor.needsUpdate = true;
+  };
+  const showPicked = (groups) => {
+    if (!H || !S) { pending = groups; return; }
+    const want = new Set(Object.entries(groups).flatMap(([section, labels]) => labels.map((l) => index.get(section + "|" + l))).filter((i) => i !== undefined));
+    for (const [i, m] of lit) if (!want.has(i)) { paint(i, false); H.scene.remove(m); lit.delete(i); }
+    for (const i of want) if (!lit.has(i)) {
+      paint(i, true);
+      const m = new H.THREE.Group();
+      const seat = new H.THREE.Mesh(H.seatHi, glow); seat.scale.setScalar(1.1);
+      m.add(seat, new H.THREE.Mesh(ringGeo, glow), new H.THREE.Mesh(beamGeo, beam));
+      m.position.set(S.x[i], S.y[i], S.z[i]); m.rotation.y = S.yaw[i];
+      m.traverse((o) => { o.renderOrder = 8; });
+      H.scene.add(m); lit.set(i, m);
+    }
+  };
   window.VB = {
+    // the venue hands over what the bridge needs to recolour seats and fly to one
+    bind(h) {
+      H = h;
+      glow = new h.THREE.MeshBasicMaterial({ color: new h.THREE.Color(0.1, 1.5, 0.45), transparent: true, opacity: 0.8, depthWrite: false });
+      // the same tall light beam the venue puts over the chosen seat, in green, plus a ring at the seat
+      beam = new h.THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, side: h.THREE.DoubleSide, blending: h.THREE.AdditiveBlending,
+        vertexShader: "varying float y; void main(){ y=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+        fragmentShader: "varying float y; void main(){ gl_FragColor=vec4(vec3(.3,2.3,.6)*(1.-y)*(1.-y)*.75,1.); }",
+      });
+      beamGeo = new h.THREE.CylinderGeometry(0.16, 0.16, 16, 12, 1, true).translate(0, 8.8, 0);
+      ringGeo = new h.THREE.TorusGeometry(0.62, 0.035, 8, 40).rotateX(Math.PI / 2);
+      if (pending) showPicked(pending);
+    },
+    // called whenever the venue picks a seat of its own accord (a click, arrow keys)
+    chosen(i) {
+      if (!armed || !keyOf || i < 0) return;
+      const [section, label] = keyOf(i);
+      parent.postMessage({ type: "vistara:focus", section, label }, location.origin);
+    },
     // called by the venue once its seats exist, before the crowd is built
     async apply(seats, key, count) {
       state = await load;
@@ -74,7 +120,14 @@ button:focus-visible,input:focus-visible,a:focus-visible,canvas:focus-visible{ou
   };
   // the page around us passes on seats that were just taken or freed
   addEventListener("message", (e) => {
-    if (e.origin !== location.origin || e.data?.type !== "vistara:seats" || !S) return;
+    if (e.origin !== location.origin) return;
+    if (e.data?.type === "vistara:picked") return showPicked(e.data.groups || {});
+    if (e.data?.type === "vistara:focus" && H && S) {
+      const i = index.get(e.data.section + "|" + e.data.label);
+      if (i !== undefined) H.sit(i);
+      return;
+    }
+    if (e.data?.type !== "vistara:seats" || !S) return;
     for (const label of e.data.seats) mark(e.data.section, label, e.data.state === "taken" ? 1 : 0);
     recount?.();
   });
