@@ -36,7 +36,6 @@ export default function Event() {
             <p>Entrance: {e.entrance}</p>
             {e.onSale && <p className="eventhead-price">Seats from {rupees(e.fromPrice)}</p>}
           </div>
-          {e.onSale && <Link className="btn btn-gold" to={`/events/${e.id}/3d`}>Choose seats in 3D</Link>}
         </div>
       </div>
       <div className="section shell">
@@ -48,7 +47,7 @@ export default function Event() {
             <h2 className="pick-h">Or choose from a list</h2>
             {secs.error ? <ErrorState title="We could not load the blocks" onRetry={secs.reload}>{secs.error}</ErrorState>
               : !sections ? <div className="blocks-skel" aria-busy="true"><span className="sr-only" role="status">Loading blocks…</span>{Array.from({ length: 6 }, (_, i) => <span key={i} className="skel" style={{ height: 84 }} />)}</div>
-              : !sections.length ? <EmptyState title="No blocks listed yet">Try the 3D view instead.</EmptyState> : (
+              : !sections.length ? <EmptyState title="No blocks listed yet">Use the 3D view above instead.</EmptyState> : (
                 <>
                   <div className="block-tools">
                     <label className="area-pick">Area

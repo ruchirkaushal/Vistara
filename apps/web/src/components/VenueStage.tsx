@@ -107,7 +107,7 @@ export default function VenueStage({ event, id, embedded = false, basketApi }: {
             </span>
           )}
           {n >= MAX_SEATS && <span className="hint-dark" role="status">{MAX_SEATS} seats is the most for one order.</span>}
-          {!n && <span className="hint-dark">Tap a seat in the view, then "Add this seat".</span>}
+          {!n && <span className="hint-dark">Tap a seat, then “Add this seat”.</span>}
           {hold.error && <span className="err-dark" role="alert">{hold.error}</span>}
         </PayBar>
       </div>
