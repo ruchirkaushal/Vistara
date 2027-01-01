@@ -136,3 +136,9 @@ dialog.confirm .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-con
 /* event cards are 16:9 so the fixture posters (16:9) show whole, team names included */
 .evcard-img, .evcard.next .evcard-img, .evcard.skeleton .evcard-img { aspect-ratio: 16 / 9; object-position: 50% 35%; }
 @media (max-width: 640px) { .evcard.next .evcard-img { aspect-ratio: 16 / 9; } }
+
+/* sport tiles: two per row on desktop so the photos are large and fully visible */
+@media (min-width: 900px) { .sport-tiles { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
+.sport-tile { padding: 20px 24px; background-size: cover; background-position: center; }
+.sport-name { font-size: clamp(1.75rem, 3vw, 2.25rem); }
+.sport-sub { font-size: 16px; }
