@@ -7,7 +7,7 @@ import { useApi } from "../api.ts";
 const Logo = () => (
   <Link className="logo" to="/" aria-label="VISTARA, home">
     <strong className="logo-word" aria-hidden="true">
-      <svg viewBox="6 5 52 52" role="img" focusable="false"><path d="M11.6 26.7H22.1L32.1 42 42.1 26.7H52.5L37.4 53.1H26.9Z" fill="#EDBA55" /><path d="M11.5 21.8Q32 6 53 21.8" fill="none" stroke="#EEF1EB" strokeWidth="5" strokeLinecap="round" /></svg>ISTARA
+      <svg viewBox="11 6 43 48" role="img" focusable="false"><path d="M11.6 26.7H22.1L32.1 42 42.1 26.7H52.5L37.4 53.1H26.9Z" fill="#EDBA55" /><path d="M11.5 21.8Q32 6 53 21.8" fill="none" stroke="#EEF1EB" strokeWidth="5" strokeLinecap="round" /></svg>ISTARA
     </strong>
     <span>See the game from the right seat</span>
   </Link>

@@ -179,3 +179,7 @@ a.sport-tile:focus-visible { outline-offset: 4px; }
 /* wordmark: the logo's V mark followed by ISTARA */
 .logo-word { display: inline-flex; align-items: center; gap: 1px; font: inherit; line-height: 1; }
 .logo-word svg { height: 1.25em; width: auto; margin-right: 1px; flex: none; }
+
+/* one word: the logo V sits on the baseline at cap height, touching the I like a normal letter */
+.logo-word { display: inline-block; white-space: nowrap; line-height: 1; }
+.logo-word svg { display: inline-block; height: 1.24em; width: auto; margin: 0 .02em 0 0; vertical-align: -0.035em; }
