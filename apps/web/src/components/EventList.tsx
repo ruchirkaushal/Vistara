@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { rupees, type EventSummary } from "@vistara/shared";
 import { Skeleton } from "./States.tsx";
-import { stillFor } from "./venueStill.ts";
+import { stillFor, coverFor } from "./venueStill.ts";
 
 const SPORT: Record<string, string> = { football: "Football", cricket: "Cricket", motorsport: "F4 racing", concert: "Concert" };
 
@@ -10,7 +10,7 @@ export function EventCard({ e, next }: { e: EventSummary; next?: boolean }) {
   const still = stillFor(e.category);
   return (
     <Link className={"evcard" + (next ? " next" : "")} to={`/events/${e.id}`}>
-      <img className="evcard-img" src={still.cover} alt="" loading="lazy" width="430" height="285" />
+      <img className="evcard-img" src={coverFor(e.title, e.category)} alt="" loading="lazy" width="430" height="285" />
       <span className="evcard-body">
         <span className="evcard-sport">{SPORT[e.category] ?? e.category}{e.competition ? ` · ${e.competition}` : ""}</span>
         <span className="evcard-title">{e.title}</span>

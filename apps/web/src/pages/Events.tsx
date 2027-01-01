@@ -37,7 +37,7 @@ export default function Events() {
 
   return (
     <div className="section shell">
-      <h1 className="page-h1">Events in {city}</h1>
+      <h1 className="page-h1">{city && city !== "All cities" ? `Events in ${city}` : "All events"}</h1>
       <div className="filters">
         <div role="group" aria-label="Sport" className="chips">
           {chip(!category, "All sports", () => set("category", ""))}
