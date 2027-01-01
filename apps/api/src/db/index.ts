@@ -15,6 +15,7 @@ import { createRequire } from "node:module";
 import config from "../config.ts";
 import { seedIfEmpty } from "./seed.ts";
 import { migrate } from "./migrate.ts";
+import pg from "pg"; // a plain import, so Vercel can see the file is needed and ships it with the function
 
 const require = createRequire(import.meta.url); // database drivers load only when used
 
@@ -33,7 +34,7 @@ function toPostgres(sql) {
 }
 
 function createPostgres() {
-  const { Pool, types } = require("pg");
+  const { Pool, types } = pg;
   types.setTypeParser(20, (v) => Number(v)); // BIGINT and COUNT(*) as numbers
   types.setTypeParser(1700, (v) => Number(v)); // NUMERIC (SUM) as numbers
 
