@@ -126,3 +126,4 @@ dialog.confirm .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-con
 .logo { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
 .logo img { grid-row: 1 / span 2; width: 36px; height: 36px; margin: 0 !important; }
 .logo span { grid-column: 2; }
+.evcard-img, .tile img { object-position: 50% 15%; }

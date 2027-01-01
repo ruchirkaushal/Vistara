@@ -5,7 +5,7 @@ import { EventCard, EventListSkeleton } from "../components/EventList.tsx";
 import { ErrorState, EmptyState } from "../components/States.tsx";
 import { STILLS, stillFor } from "../components/venueStill.ts";
 
-const TILE_IMG: Record<string, string> = { football: STILLS.football.src, cricket: STILLS.cricket.src, motorsport: STILLS.motorsport.src };
+const TILE_IMG: Record<string, string> = { football: STILLS.football.cover, cricket: STILLS.cricket.cover, motorsport: STILLS.motorsport.cover };
 const TILE_TEXT: Record<string, string> = { football: "Mumbai Football Arena", cricket: "Narendra Modi Stadium", motorsport: "Buddh International Circuit" };
 
 export default function Home() {
@@ -24,8 +24,8 @@ export default function Home() {
             <Link className="btn btn-gold" to="/events">See events</Link>
           </div>
           <figure className="home-hero-still">
-            <img src={still.src} alt={still.alt} width="860" height="570" />
-            <figcaption>A still from the 3D seat view{next ? ` · ${next.venue}` : ""}</figcaption>
+            <img src={still.cover} alt={still.place} width="860" height="570" />
+            <figcaption>{next ? next.venue : "Live sport across India"}</figcaption>
           </figure>
         </div>
       </section>

@@ -10,7 +10,7 @@ export function EventCard({ e, next }: { e: EventSummary; next?: boolean }) {
   const still = stillFor(e.category);
   return (
     <Link className={"evcard" + (next ? " next" : "")} to={`/events/${e.id}`}>
-      <img className="evcard-img" src={still.src} alt="" loading="lazy" width="430" height="285" />
+      <img className="evcard-img" src={still.cover} alt="" loading="lazy" width="430" height="285" />
       <span className="evcard-body">
         <span className="evcard-sport">{SPORT[e.category] ?? e.category}{e.competition ? ` · ${e.competition}` : ""}</span>
         <span className="evcard-title">{e.title}</span>
