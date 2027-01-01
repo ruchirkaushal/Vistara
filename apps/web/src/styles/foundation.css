@@ -142,3 +142,13 @@ dialog.confirm .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-con
 .sport-tile { padding: 20px 24px; background-size: cover; background-position: center; }
 .sport-name { font-size: clamp(1.75rem, 3vw, 2.25rem); }
 .sport-sub { font-size: 16px; }
+
+/* middle size: three sports across, concerts as a slim strip below */
+@media (min-width: 900px) {
+  .sport-tiles { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .sport-tiles li:last-child { grid-column: 1 / -1; }
+  .sport-tile.soon { aspect-ratio: auto; min-height: 88px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; }
+  .sport-tile { padding: 16px 20px; }
+  .sport-name { font-size: 1.75rem; }
+  .sport-sub { font-size: 15px; }
+}
