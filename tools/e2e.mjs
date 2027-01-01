@@ -50,6 +50,8 @@ for (const category of ["football", "cricket", "motorsport"]) {
   // seat list
   const { sections } = await (await fetch(`${base}/api/events/${event.id}/sections`)).json();
   await page.goto(`${base}/events/${event.id}`, { waitUntil: "networkidle2" });
+  await shot(category + "-detail");
+  await page.goto(`${base}/events/${event.id}/tickets`, { waitUntil: "networkidle2" });
   await shot(category + "-event");
   await page.goto(`${base}/events/${event.id}/seats/${sections[0].code}`, { waitUntil: "networkidle2" });
   await page.click("button.seat.free");

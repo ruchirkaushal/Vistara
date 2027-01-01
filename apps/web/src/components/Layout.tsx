@@ -15,7 +15,7 @@ const Logo = () => (
 
 const TITLES: [RegExp, string][] = [
   [/^\/$/, ""], [/^\/events$/, "Events"], [/^\/events\/[^/]+\/3d$/, "Choose seats in 3D"], [/^\/events\/[^/]+\/seats\//, "Pick your seats"],
-  [/^\/events\//, "Event"], [/^\/checkout/, "Checkout"], [/^\/order/, "Your tickets"], [/^\/find-order/, "Find my order"],
+  [/^\/events\/[^/]+\/tickets$/, "Choose seats"], [/^\/events\//, "Event"], [/^\/checkout/, "Checkout"], [/^\/order/, "Your tickets"], [/^\/find-order/, "Find my order"],
   [/^\/account\/password/, "Change password"], [/^\/account/, "My bookings"], [/^\/login/, "Log in"], [/^\/reset/, "Reset password"], [/^\/admin/, "Organiser dashboard"],
 ];
 

@@ -15,6 +15,7 @@ import "./styles/motion.css";
 import Layout from "./components/Layout.tsx";
 import Home from "./pages/Home.tsx";
 import Events from "./pages/Events.tsx";
+import EventDetail from "./pages/EventDetail.tsx";
 import Event from "./pages/Event.tsx";
 import Seats from "./pages/Seats.tsx";
 import Venue3D from "./pages/Venue3D.tsx";
@@ -34,7 +35,8 @@ createRoot(document.getElementById("root")!).render(
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/events" element={<Events />} />
-          <Route path="/events/:id" element={<Event />} />
+          <Route path="/events/:id" element={<EventDetail />} />
+          <Route path="/events/:id/tickets" element={<Event />} />
           <Route path="/events/:id/seats/:code" element={<Seats />} />
           <Route path="/events/:id/3d" element={<Venue3D />} />
           <Route path="/checkout/:holdId" element={<Checkout />} />

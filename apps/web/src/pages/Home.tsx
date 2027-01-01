@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { CATEGORIES, type EventSummary } from "@vistara/shared";
 import { useApi } from "../api.ts";
 import { EventCard, EventListSkeleton } from "../components/EventList.tsx";
+import EventCarousel from "../components/EventCarousel.tsx";
 import { ErrorState, EmptyState } from "../components/States.tsx";
 import { STILLS } from "../components/venueStill.ts";
 
@@ -48,7 +49,7 @@ export default function Home() {
       {events && events.length > 1 && (
         <section className="section shell" aria-labelledby="more-h">
           <div className="section-head"><h2 id="more-h">More events</h2><p><Link to="/events">See all events</Link></p></div>
-          <div className="evgrid">{events.slice(1, 4).map((e) => <EventCard key={e.id} e={e} />)}</div>
+          <EventCarousel events={events.slice(1)} />
         </section>
       )}
 

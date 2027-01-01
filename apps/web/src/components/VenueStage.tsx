@@ -44,7 +44,7 @@ export default function VenueStage({ event, id, embedded = false, basketApi }: {
   const goBack = async () => {
     setPseudo(false);
     if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
-    if (!embedded) nav(`/events/${id}`);
+    if (!embedded) nav(`/events/${id}/tickets`);
   };
 
   // loading -> ready when the venue says so; failed after WAIT_MS
@@ -75,7 +75,7 @@ export default function VenueStage({ event, id, embedded = false, basketApi }: {
   return (
       <div className={"venue-stage" + (embedded ? " embedded" : "") + (pseudo ? " pseudo-full" : "")} ref={stage}>
         <div className="venue-actions">
-          {!isFull && !embedded && <Link className="btn venue-btn" to={`/events/${id}`}>List view</Link>}
+          {!isFull && !embedded && <Link className="btn venue-btn" to={`/events/${id}/tickets`}>List view</Link>}
           {isFull && <button type="button" className="btn venue-btn" onClick={goBack}>← {backLabel}</button>}
           <button type="button" className="btn venue-btn" aria-pressed={isFull} onClick={toggleFull}>{isFull ? "Exit full screen" : "Full screen"}</button>
         </div>
@@ -92,7 +92,7 @@ export default function VenueStage({ event, id, embedded = false, basketApi }: {
               <h2>The 3D view did not load</h2>
               <p>Your connection may be slow, or this device cannot draw 3D. You can still pick your seats.</p>
               <button type="button" className="btn btn-dark" onClick={retry}>Retry</button>
-              <Link className="btn btn-light" to={`/events/${id}`}>Pick seats from a list instead</Link>
+              <Link className="btn btn-light" to={`/events/${id}/tickets`}>Pick seats from a list instead</Link>
             </div>
           )}
         </div>

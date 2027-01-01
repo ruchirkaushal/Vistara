@@ -159,7 +159,7 @@ export default function Checkout() {
     setReleasing(true);
     try {
       await api(`/holds/${holdId}`, "DELETE");
-      go(`/events/${hold!.event.id}`);
+      go(`/events/${hold!.event.id}/tickets`);
     } catch (x) {
       setAskRelease(false);
       setReleasing(false);
@@ -188,7 +188,7 @@ export default function Checkout() {
         <div className="state timeup" role="alert">
           <h1>{hold.status === "converted" ? "These seats are already booked" : hold.status === "released" ? "These seats were released" : "Time is up"}</h1>
           <p>{hold.status === "converted" ? "This checkout was completed. Use Find my order to see the tickets." : "We let the seats go so other people can book them. Nothing was charged. Choose your seats again to start over."}</p>
-          <Link className="btn btn-gold" to={`/events/${hold.event.id}`}>Back to {hold.event.title}</Link>
+          <Link className="btn btn-gold" to={`/events/${hold.event.id}/tickets`}>Back to {hold.event.title}</Link>
         </div>
       </div>
     );

@@ -18,7 +18,7 @@ export function EventCard({ e, next }: { e: EventSummary; next?: boolean }) {
         <span className="evcard-meta">{e.venue}, {e.city}</span>
         <span className="evcard-foot">
           <span className="evcard-price">{e.onSale ? <>from <b>{rupees(e.fromPrice)}</b></> : "Not on sale"}</span>
-          <span className="evcard-go">Pick seats <span aria-hidden="true">→</span></span>
+          <span className="evcard-go">View details <span aria-hidden="true">→</span></span>
         </span>
       </span>
     </Link>

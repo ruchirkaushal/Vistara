@@ -22,8 +22,8 @@ const EVENTS = [
   ["cricket", "cricket", "Indian Premier League", "Royal Challengers Bengaluru vs Gujarat Titans", "Night match", 15, "19:30", 1.3, 50],
   ["cricket", "cricket", "Indian Premier League", "Gujarat Titans vs Sunrisers Hyderabad", "Night match", 22, "19:30", 1, 40],
   ["cricket", "cricket", "Indian Premier League", "Mumbai Indians vs Chennai Super Kings", "Night match", 29, "19:30", 1.5, 60],
-  ["motorsport", "racing", "Indian Racing League", "Indian Racing League: Qualifying", "Round 3", 7, "14:00", 0.6, 30],
-  ["motorsport", "racing", "Indian Racing League", "Indian Racing League: Race Day", "Round 3", 8, "15:00", 1, 45],
+  ["motorsport", "racing", "Indian Racing League", "Indian Racing League: Round 2", "Race day", 7, "14:00", 0.6, 30],
+  ["motorsport", "racing", "Indian Racing League", "Indian Racing League: Round 3, Race 2", "Race day", 8, "15:00", 1, 45],
 ] as const;
 
 const IST = 5.5 * 60 * 60 * 1000;

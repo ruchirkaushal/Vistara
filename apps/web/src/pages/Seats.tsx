@@ -21,7 +21,7 @@ export default function Seats() {
   });
   const n = basket.seats.length;
 
-  if (map.error) return <div className="section shell"><ErrorState title="We could not load these seats" onRetry={map.reload}>{map.error}</ErrorState><p><Link to={`/events/${id}`}>Back to all blocks</Link></p></div>;
+  if (map.error) return <div className="section shell"><ErrorState title="We could not load these seats" onRetry={map.reload}>{map.error}</ErrorState><p><Link to={`/events/${id}/tickets`}>Back to all blocks</Link></p></div>;
   if (!map.data) return (
     <div className="section shell" aria-busy="true">
       <Skeleton lines={2} height={28} label="Loading seats" />
@@ -35,14 +35,14 @@ export default function Seats() {
     setLimitMsg("");
     toggle(code, { label, price });
   };
-  const leave = () => (n ? setLeaving(true) : go(`/events/${id}`));
+  const leave = () => (n ? setLeaving(true) : go(`/events/${id}/tickets`));
 
   return (
     <div className="section shell has-seatbar">
       <Steps at={2} />
       <div className="section-head">
         <h1>{map.data.section.name}</h1>
-        <p><a href={`/events/${id}`} className="btn btn-ghost" onClick={(e) => { e.preventDefault(); leave(); }}>Other blocks</a></p>
+        <p><a href={`/events/${id}/tickets`} className="btn btn-ghost" onClick={(e) => { e.preventDefault(); leave(); }}>Other blocks</a></p>
       </div>
       <div className="booking">
         <div className="seat-area panel">
@@ -77,7 +77,7 @@ export default function Seats() {
         <Summary eventId={id} basket={basket} onRemove={(s) => toggle(code, s)} onTaken={map.reload} />
       </div>
       <ConfirmDialog open={leaving} danger title={`Leave and lose ${n} ${n === 1 ? "seat" : "seats"}?`} confirmLabel="Leave and lose seats" cancelLabel="Stay here"
-        onCancel={() => setLeaving(false)} onConfirm={() => { setLeaving(false); go(`/events/${id}`); }}>
+        onCancel={() => setLeaving(false)} onConfirm={() => { setLeaving(false); go(`/events/${id}/tickets`); }}>
         You have picked {n} {n === 1 ? "seat" : "seats"} in block {code}. Going to another block clears them.
       </ConfirmDialog>
     </div>
