@@ -5,7 +5,7 @@ import { EventCard, EventListSkeleton } from "../components/EventList.tsx";
 import { ErrorState, EmptyState } from "../components/States.tsx";
 import { STILLS } from "../components/venueStill.ts";
 
-const TILE_IMG: Record<string, string> = { football: STILLS.football.cover, cricket: STILLS.cricket.cover, motorsport: STILLS.motorsport.cover };
+const TILE_IMG: Record<string, string> = { football: "/images/sport-football.jpg", cricket: "/images/sport-cricket.jpg", motorsport: "/images/sport-racing.jpg" };
 const TILE_NAME: Record<string, string> = { football: "Football", cricket: "Cricket", motorsport: "F4 Racing" };
 
 export default function Home() {
@@ -39,8 +39,7 @@ export default function Home() {
           {CATEGORIES.filter((c) => !c.soon).map((c) => (
             <li key={c.id}>
               <Link className="sport-tile" to={`/events?category=${c.id}`}>
-                <img src={TILE_IMG[c.id]} alt="" width="1000" height="667" loading="lazy" />
-                <span className="sport-name">{TILE_NAME[c.id] ?? c.label}</span>
+                <img src={TILE_IMG[c.id]} alt={TILE_NAME[c.id] ?? c.label} width="1000" height="667" loading="lazy" />
               </Link>
             </li>
           ))}
