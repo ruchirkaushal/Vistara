@@ -1,4 +1,4 @@
-import { Link, useOutletContext } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { CATEGORIES, type EventSummary } from "@vistara/shared";
 import { useApi } from "../api.ts";
 import { EventCard, EventListSkeleton } from "../components/EventList.tsx";
@@ -9,8 +9,7 @@ const TILE_IMG: Record<string, string> = { football: "/images/sport-football.jpg
 const TILE_NAME: Record<string, string> = { football: "Football", cricket: "Cricket", motorsport: "F4 Racing" };
 
 export default function Home() {
-  const city = useOutletContext<string>();
-  const { data, error, reload } = useApi<{ events: EventSummary[] }>(`/events?city=${encodeURIComponent(city)}`);
+  const { data, error, reload } = useApi<{ events: EventSummary[] }>("/events");
   const events = data?.events;
   const next = events?.[0];
   return (
@@ -29,7 +28,7 @@ export default function Home() {
         <div className="section-head"><h2 id="next-h">Next event</h2></div>
         {error ? <ErrorState title="We could not load events" onRetry={reload}>{error}</ErrorState>
           : !events ? <EventListSkeleton count={1} />
-          : !next ? <EmptyState title={`No events in ${city} yet`} action={<Link className="btn btn-dark" to="/events">See events in all cities</Link>}>Try another city from the menu at the top.</EmptyState>
+          : !next ? <EmptyState title="No events on sale yet" action={<Link className="btn btn-dark" to="/events">See all events</Link>}>Please check back soon.</EmptyState>
           : <div className="evgrid one"><EventCard e={next} next /></div>}
       </section>
 

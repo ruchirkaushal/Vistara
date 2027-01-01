@@ -1,4 +1,4 @@
-import { useOutletContext, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { CATEGORIES, type EventSummary } from "@vistara/shared";
 import { useApi } from "../api.ts";
 import EventList, { EventListSkeleton } from "../components/EventList.tsx";
@@ -8,13 +8,12 @@ const WHEN = [{ id: "", label: "Any date" }, { id: "week", label: "This week" },
 const SORT = [{ id: "soon", label: "Soonest" }, { id: "price", label: "Lowest price" }];
 
 export default function Events() {
-  const city = useOutletContext<string>();
   const [params, setParams] = useSearchParams();
   const category = params.get("category") || "";
   const when = params.get("when") || "";
   const sort = params.get("sort") === "price" ? "price" : "soon";
   const q = params.get("q") || "";
-  const { data, error, reload } = useApi<{ events: EventSummary[] }>(`/events?${new URLSearchParams({ category, q, city })}`);
+  const { data, error, reload } = useApi<{ events: EventSummary[] }>(`/events?${new URLSearchParams({ category, q })}`);
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -37,7 +36,7 @@ export default function Events() {
 
   return (
     <div className="section shell">
-      <h1 className="page-h1">{city && city !== "All cities" ? `Events in ${city}` : "All events"}</h1>
+      <h1 className="page-h1">All events</h1>
       <div className="filters">
         <div role="group" aria-label="Sport" className="chips">
           {chip(!category, "All sports", () => set("category", ""))}
@@ -52,7 +51,7 @@ export default function Events() {
         : <EventList events={events} empty={
           <EmptyState title="No events match"
             action={filtered ? <button type="button" className="btn btn-dark" onClick={() => setParams({}, { replace: true })}>Clear filters</button> : undefined}>
-            {filtered ? `Nothing in ${city} fits these filters${q ? ` or the search “${q}”` : ""}. Clear them to see every event.` : `There are no events in ${city} right now. Pick another city from the menu at the top.`}
+            {filtered ? `Nothing fits these filters${q ? ` or the search “${q}”` : ""}. Clear them to see every event.` : `There are no events on sale right now. Please check back soon.`}
           </EmptyState>} />}
     </div>
   );

@@ -175,3 +175,7 @@ a.sport-tile:focus-visible { outline-offset: 4px; }
   .menu a { padding: 0 12px; }
 }
 .venue-pay .hint-dark { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+
+/* wordmark: the logo's V mark followed by ISTARA */
+.logo-word { display: inline-flex; align-items: center; gap: 1px; font: inherit; line-height: 1; }
+.logo-word svg { height: 1.25em; width: auto; margin-right: 1px; flex: none; }

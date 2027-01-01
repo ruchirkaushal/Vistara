@@ -3,8 +3,14 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-do
 import { CATEGORIES } from "@vistara/shared";
 import { useApi } from "../api.ts";
 
+// The V of the wordmark is the VISTARA logo mark itself: gold V under a mist arc.
 const Logo = () => (
-  <Link className="logo" to="/">VISTARA<span>See the game from the right seat</span></Link>
+  <Link className="logo" to="/" aria-label="VISTARA, home">
+    <strong className="logo-word" aria-hidden="true">
+      <svg viewBox="6 5 52 52" role="img" focusable="false"><path d="M11.6 26.7H22.1L32.1 42 42.1 26.7H52.5L37.4 53.1H26.9Z" fill="#EDBA55" /><path d="M11.5 21.8Q32 6 53 21.8" fill="none" stroke="#EEF1EB" strokeWidth="5" strokeLinecap="round" /></svg>ISTARA
+    </strong>
+    <span>See the game from the right seat</span>
+  </Link>
 );
 
 const TITLES: [RegExp, string][] = [
@@ -15,9 +21,7 @@ const TITLES: [RegExp, string][] = [
 
 export default function Layout() {
   const [q, setQ] = useState("");
-  const [city, setCity] = useState(localStorage.getItem("city") || "");
   const [open, setOpen] = useState(false);
-  const cities = useApi<{ cities: string[] }>("/cities").data?.cities || [];
   const go = useNavigate();
   const { pathname, search } = useLocation();
   // asked again on every page change, so the button follows log in and log out
@@ -36,11 +40,6 @@ export default function Layout() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-  const pickCity = (c: string) => {
-    localStorage.setItem("city", c);
-    setCity(c);
-  };
-
   return (
     <>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to content</a>
@@ -49,13 +48,6 @@ export default function Layout() {
           <Logo />
           <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="header-panel" onClick={() => setOpen(!open)}>{open ? "Close" : "Search & menu"}</button>
           <div className={"header-panel" + (open ? " open" : "")} id="header-panel">
-            <label className="city-label">
-              <span className="sr-only">City</span>
-              <select aria-label="City" value={city} onChange={(e) => pickCity(e.target.value)}>
-                <option value="">All cities</option>
-                {cities.map((c) => <option key={c}>{c}</option>)}
-              </select>
-            </label>
             <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); go(`/events?q=${encodeURIComponent(q)}`); }}>
               <label className="sr-only" htmlFor="site-search">Search events</label>
               <input id="site-search" type="search" placeholder="Team, race or ground" value={q} onChange={(e) => setQ(e.target.value)} enterKeyHint="search" />
@@ -77,7 +69,7 @@ export default function Layout() {
         </nav>
       </header>
       <main id="main" ref={main} tabIndex={-1}>
-        <Outlet context={city} />
+        <Outlet />
       </main>
       <footer className="footer">
         <div className="shell footer-cols">
