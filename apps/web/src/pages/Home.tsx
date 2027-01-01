@@ -6,7 +6,7 @@ import { ErrorState, EmptyState } from "../components/States.tsx";
 import { STILLS } from "../components/venueStill.ts";
 
 const TILE_IMG: Record<string, string> = { football: STILLS.football.cover, cricket: STILLS.cricket.cover, motorsport: STILLS.motorsport.cover };
-const TILE_TEXT: Record<string, string> = { football: "Mumbai Football Arena", cricket: "Narendra Modi Stadium", motorsport: "Buddh International Circuit" };
+const TILE_NAME: Record<string, string> = { football: "Football", cricket: "Cricket", motorsport: "F4 Racing" };
 
 export default function Home() {
   const city = useOutletContext<string>();
@@ -36,13 +36,12 @@ export default function Home() {
       <section className="section shell" aria-labelledby="sports-h">
         <div className="section-head"><h2 id="sports-h">Choose a sport</h2></div>
         <ul className="sport-tiles">
-          {CATEGORIES.map((c) => (
+          {CATEGORIES.filter((c) => !c.soon).map((c) => (
             <li key={c.id}>
-              {c.soon
-                ? <div className="sport-tile soon" aria-disabled="true"><span className="sport-name">{c.label}</span><span className="sport-sub">Coming soon</span></div>
-                : <Link className="sport-tile" to={`/events?category=${c.id}`} style={{ backgroundImage: `linear-gradient(180deg, rgba(6,23,15,.05) 30%, rgba(6,23,15,.9)), url(${TILE_IMG[c.id]})` }}>
-                  <span className="sport-name">{c.label}</span><span className="sport-sub">{TILE_TEXT[c.id]}</span>
-                </Link>}
+              <Link className="sport-tile" to={`/events?category=${c.id}`}>
+                <img src={TILE_IMG[c.id]} alt="" width="1000" height="667" loading="lazy" />
+                <span className="sport-name">{TILE_NAME[c.id] ?? c.label}</span>
+              </Link>
             </li>
           ))}
         </ul>

@@ -152,3 +152,12 @@ dialog.confirm .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-con
   .sport-name { font-size: 1.75rem; }
   .sport-sub { font-size: 15px; }
 }
+
+/* sport tiles: photo shown whole at its own 3:2 shape, name underneath */
+.sport-tiles { grid-template-columns: 1fr; }
+@media (min-width: 640px) { .sport-tiles { grid-template-columns: repeat(3, 1fr) !important; } }
+.sport-tiles li:last-child { grid-column: auto !important; }
+.sport-tile { display: flex; flex-direction: column; justify-content: flex-start; aspect-ratio: auto !important; min-height: 0; padding: 0 !important; overflow: hidden; background: #fff !important; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; }
+.sport-tile img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.sport-tile .sport-name { display: block; padding: 14px 16px; font: 800 1.375rem "Archivo", Arial, sans-serif; color: var(--ink); }
+a.sport-tile:hover { box-shadow: 0 8px 24px rgba(13,42,32,.14); }
